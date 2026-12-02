@@ -11,13 +11,13 @@ license = "MIT"
 repository = "https://github.com/koagaroon/xml-prompt-studio"
 edition = "2021"
 # Match the reviewed build compiler; no separate older-compiler support is promised.
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 
 [lib]
 name = "xml_prompt_studio_lib"
 
 [build-dependencies]
-tauri-build = { version = "2.7.6", features = [] }
+tauri-build = { version = "2.8.0", features = [] }
 
 # Tauri major upgrade checklist (only triggers when WE choose to bump from
 # `^2` to `^3`; SemVer pin prevents silent jumps):
@@ -31,7 +31,7 @@ tauri-build = { version = "2.7.6", features = [] }
 [dependencies]
 # The application only copies text, so image support is unnecessary.
 arboard = { version = "3.7.0", default-features = false }
-tauri = { version = "2.12.7", features = [] }
+tauri = { version = "2.13.0", features = [] }
 
 [dev-dependencies]
 tempfile = "3.27.0"
