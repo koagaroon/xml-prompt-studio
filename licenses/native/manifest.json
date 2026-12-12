@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "allFeatures": true,
   "tauriBuildFeatures": ["tauri/custom-protocol"],
-  "inputFingerprint": "109985e25372897399c4ec2e29769ae1f1370e4e8a9dc3789ce5a1a751bccecf",
+  "inputFingerprint": "461beeda6e7e8f890b37c750646a3faedb23bf028e4d9afeb9c7d010a3bde010",
   "packages": [
     {
       "name": "adler2",
@@ -3543,7 +3543,7 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
       "features": ["alloc", "default", "raw_value", "std", "unbounded_depth"],
@@ -3554,13 +3554,13 @@
           "file": "texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
           "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/serde_json/1.0.154/download"
+          "source": "https://crates.io/api/v1/crates/serde_json/1.0.157/download"
         },
         {
           "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/serde_json/1.0.154/download"
+          "source": "https://crates.io/api/v1/crates/serde_json/1.0.157/download"
         }
       ],
       "artifacts": []
