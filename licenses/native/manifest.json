@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "allFeatures": true,
   "tauriBuildFeatures": ["tauri/custom-protocol"],
-  "inputFingerprint": "461beeda6e7e8f890b37c750646a3faedb23bf028e4d9afeb9c7d010a3bde010",
+  "inputFingerprint": "15b629f4da5488ec6f437fca565fc3d42d4f08b3dbf35d401b491a40a14e7870",
   "packages": [
     {
       "name": "adler2",
@@ -150,30 +150,6 @@
       "artifacts": []
     },
     {
-      "name": "autocfg",
-      "version": "1.5.1",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Apache-2.0 OR MIT",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/autocfg/1.5.1/download"
-        },
-        {
-          "file": "texts/27995d58ad5c1145c1a8cd86244ce844886958a35eb2b78c6b772748669999ac.txt",
-          "sha256": "27995d58ad5c1145c1a8cd86244ce844886958a35eb2b78c6b772748669999ac",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/autocfg/1.5.1/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
       "name": "base64",
       "version": "0.23.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -241,30 +217,6 @@
           "sha256": "f51ac2c59a222f7476ce507ca879960e2b64ea64bb2786eefdbeb7b0b538d1b7",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/bit-vec/0.10.2/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "bitflags",
-      "version": "1.3.2",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT/Apache-2.0",
-      "features": ["default"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/bitflags/1.3.2/download"
-        },
-        {
-          "file": "texts/6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt",
-          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/bitflags/1.3.2/download"
         }
       ],
       "artifacts": []
@@ -355,30 +307,6 @@
           "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
           "original": "LICENSE.MIT",
           "source": "https://crates.io/api/v1/crates/brotli/9.0.0/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "bs58",
-      "version": "0.5.1",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT/Apache-2.0",
-      "features": ["alloc", "std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/bs58/0.5.1/download"
-        },
-        {
-          "file": "texts/42d3bf7e7d4d49d72c0555d14ed99c3ee7ce9ce3cbffbc38bbafe8c103f50969.txt",
-          "sha256": "42d3bf7e7d4d49d72c0555d14ed99c3ee7ce9ce3cbffbc38bbafe8c103f50969",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/bs58/0.5.1/download"
         }
       ],
       "artifacts": []
@@ -577,33 +505,6 @@
           "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/cfg-if/1.0.5/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "chrono",
-      "version": "0.4.45",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [
-        "alloc",
-        "clock",
-        "iana-time-zone",
-        "now",
-        "serde",
-        "std",
-        "winapi",
-        "windows-link"
-      ],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/946c9835d8034d24404f8cfec5f4654cee5dad17e944afc3d06d742cf2882831.txt",
-          "sha256": "946c9835d8034d24404f8cfec5f4654cee5dad17e944afc3d06d742cf2882831",
-          "original": "LICENSE.txt",
-          "source": "https://crates.io/api/v1/crates/chrono/0.4.45/download"
         }
       ],
       "artifacts": []
@@ -915,77 +816,11 @@
       "artifacts": []
     },
     {
-      "name": "defmt-macros",
-      "version": "1.1.1",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt",
-          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/defmt-macros/1.1.1/download"
-        },
-        {
-          "file": "texts/2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50.txt",
-          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/defmt-macros/1.1.1/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "defmt-parser",
-      "version": "1.0.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50.txt",
-          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
-          "original": "LICENSE-MIT",
-          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/4a8cdb44891ed57b8ff5a023b6bec7137c48708f/LICENSE-MIT"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "defmt",
-      "version": "1.1.1",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": ["alloc"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt",
-          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/defmt/1.1.1/download"
-        },
-        {
-          "file": "texts/2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50.txt",
-          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/defmt/1.1.1/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
       "name": "deranged",
       "version": "0.5.9",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
-      "features": ["default", "serde"],
+      "features": ["default"],
       "usage": "runtime",
       "selectedLicense": "MIT",
       "texts": [
@@ -1582,30 +1417,6 @@
     },
     {
       "name": "hashbrown",
-      "version": "0.12.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": ["raw"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/hashbrown/0.12.3/download"
-        },
-        {
-          "file": "texts/ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2.txt",
-          "sha256": "ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/hashbrown/0.12.3/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "hashbrown",
       "version": "0.17.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
@@ -1648,30 +1459,6 @@
           "sha256": "7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/heck/0.5.0/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "hex",
-      "version": "0.4.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": ["alloc"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
-          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/hex/0.4.3/download"
-        },
-        {
-          "file": "texts/f7bdb3426d045cd50efd4953026e3eb5a83d0199f458a075602611b9344da5b9.txt",
-          "sha256": "f7bdb3426d045cd50efd4953026e3eb5a83d0199f458a075602611b9344da5b9",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/hex/0.4.3/download"
         }
       ],
       "artifacts": []
@@ -1960,34 +1747,10 @@
     },
     {
       "name": "indexmap",
-      "version": "1.9.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Apache-2.0 OR MIT",
-      "features": ["serde", "serde-1", "std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/indexmap/1.9.3/download"
-        },
-        {
-          "file": "texts/ecc269ef87fd38a1d98e30bfac9ba964a9dbd9315c3770fed98d4d7cb5882055.txt",
-          "sha256": "ecc269ef87fd38a1d98e30bfac9ba964a9dbd9315c3770fed98d4d7cb5882055",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/indexmap/1.9.3/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "indexmap",
       "version": "2.14.2",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
-      "features": ["default", "serde", "std"],
+      "features": ["default", "std"],
       "usage": "runtime",
       "selectedLicense": "MIT",
       "texts": [
@@ -2044,133 +1807,6 @@
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/itoa/1.0.18/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "jiff-core",
-      "version": "0.1.1",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Unlicense OR MIT",
-      "features": ["alloc", "default", "std", "tz-fat"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt",
-          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-          "original": "COPYING",
-          "source": "https://crates.io/api/v1/crates/jiff-core/0.1.1/download"
-        },
-        {
-          "file": "texts/0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt",
-          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/jiff-core/0.1.1/download"
-        },
-        {
-          "file": "texts/7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c.txt",
-          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-          "original": "UNLICENSE",
-          "source": "https://crates.io/api/v1/crates/jiff-core/0.1.1/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "jiff-tzdb-platform",
-      "version": "0.1.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Unlicense OR MIT",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt",
-          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-          "original": "COPYING",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb-platform/0.1.3/download"
-        },
-        {
-          "file": "texts/0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt",
-          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb-platform/0.1.3/download"
-        },
-        {
-          "file": "texts/7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c.txt",
-          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-          "original": "UNLICENSE",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb-platform/0.1.3/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "jiff-tzdb",
-      "version": "0.1.9",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Unlicense OR MIT",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt",
-          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-          "original": "COPYING",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb/0.1.9/download"
-        },
-        {
-          "file": "texts/0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt",
-          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb/0.1.9/download"
-        },
-        {
-          "file": "texts/7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c.txt",
-          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-          "original": "UNLICENSE",
-          "source": "https://crates.io/api/v1/crates/jiff-tzdb/0.1.9/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "jiff",
-      "version": "0.2.38",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Unlicense OR MIT",
-      "features": [
-        "alloc",
-        "std",
-        "tz-system",
-        "tzdb-bundle-platform",
-        "tzdb-concatenated",
-        "tzdb-zoneinfo"
-      ],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt",
-          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-          "original": "COPYING",
-          "source": "https://crates.io/api/v1/crates/jiff/0.2.38/download"
-        },
-        {
-          "file": "texts/0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt",
-          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/jiff/0.2.38/download"
-        },
-        {
-          "file": "texts/7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c.txt",
-          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-          "original": "UNLICENSE",
-          "source": "https://crates.io/api/v1/crates/jiff/0.2.38/download"
         }
       ],
       "artifacts": []
@@ -2318,7 +1954,7 @@
       "version": "0.4.34",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
-      "features": ["alloc", "std"],
+      "features": [],
       "usage": "runtime",
       "selectedLicense": "MIT",
       "texts": [
@@ -2573,54 +2209,6 @@
           "sha256": "e2e245f2b566d0bfafb0f6a04c16b82d710c4e6e7d799e39bb4ef6e541b85b98",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/num-conv/0.2.2/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "num-traits",
-      "version": "0.2.19",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/num-traits/0.2.19/download"
-        },
-        {
-          "file": "texts/6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt",
-          "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/num-traits/0.2.19/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "once_cell",
-      "version": "1.21.4",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": ["alloc", "default", "race", "std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
-          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/once_cell/1.21.4/download"
-        },
-        {
-          "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
-          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/once_cell/1.21.4/download"
         }
       ],
       "artifacts": []
@@ -3028,54 +2616,6 @@
       "artifacts": []
     },
     {
-      "name": "ref-cast-impl",
-      "version": "1.0.27",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
-          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/ref-cast-impl/1.0.27/download"
-        },
-        {
-          "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
-          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/ref-cast-impl/1.0.27/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "ref-cast",
-      "version": "1.0.27",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt",
-          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/ref-cast/1.0.27/download"
-        },
-        {
-          "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
-          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/ref-cast/1.0.27/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
       "name": "regex-automata",
       "version": "0.4.18",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -3297,42 +2837,6 @@
           "sha256": "1954992a2b32e8a2af24a4c11b726902e344c1934b947a77f04d404908f8db30",
           "original": "LICENSE",
           "source": "https://crates.io/api/v1/crates/schemars/0.8.22/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "schemars",
-      "version": "0.9.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT",
-      "features": ["std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/1954992a2b32e8a2af24a4c11b726902e344c1934b947a77f04d404908f8db30.txt",
-          "sha256": "1954992a2b32e8a2af24a4c11b726902e344c1934b947a77f04d404908f8db30",
-          "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/schemars/0.9.0/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "schemars",
-      "version": "1.2.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT",
-      "features": ["std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/1954992a2b32e8a2af24a4c11b726902e344c1934b947a77f04d404908f8db30.txt",
-          "sha256": "1954992a2b32e8a2af24a4c11b726902e344c1934b947a77f04d404908f8db30",
-          "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/schemars/1.2.3/download"
         }
       ],
       "artifacts": []
@@ -3618,7 +3122,7 @@
       "version": "3.24.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
-      "features": ["alloc", "default", "macros", "std"],
+      "features": ["macros"],
       "usage": "runtime",
       "selectedLicense": "MIT",
       "texts": [
@@ -3878,30 +3382,6 @@
       "artifacts": []
     },
     {
-      "name": "softbuffer",
-      "version": "0.4.8",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT OR Apache-2.0",
-      "features": [],
-      "usage": "runtime",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/a4445427440043e8ce6fadf7a43fb906cb0d7f6c573a560a9f142cf9f9bf8ff4.txt",
-          "sha256": "a4445427440043e8ce6fadf7a43fb906cb0d7f6c573a560a9f142cf9f9bf8ff4",
-          "original": "LICENSE-APACHE",
-          "source": "https://crates.io/api/v1/crates/softbuffer/0.4.8/download"
-        },
-        {
-          "file": "texts/0463bfa47d6d763d8c824333efb0e6d6df3946c13c3b077c78ed9f23ca50d0f2.txt",
-          "sha256": "0463bfa47d6d763d8c824333efb0e6d6df3946c13c3b077c78ed9f23ca50d0f2",
-          "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/softbuffer/0.4.8/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
       "name": "stable_deref_trait",
       "version": "1.2.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -4135,7 +3615,7 @@
     },
     {
       "name": "tauri-build",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": ["config-json", "default"],
@@ -4146,20 +3626,20 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-build/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-build/2.8.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-build/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-build/2.8.1/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "tauri-codegen",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": ["brotli", "compression"],
@@ -4170,20 +3650,20 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-codegen/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-codegen/2.8.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-codegen/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-codegen/2.8.1/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "tauri-macros",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": ["compression", "custom-protocol"],
@@ -4194,20 +3674,20 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-macros/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-macros/2.8.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-macros/2.8.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-macros/2.8.1/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "tauri-runtime-wry",
-      "version": "2.13.0",
+      "version": "2.14.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": ["common-controls-v6", "dbus", "x11"],
@@ -4218,20 +3698,20 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-runtime-wry/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-runtime-wry/2.14.0/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-runtime-wry/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-runtime-wry/2.14.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "tauri-runtime",
-      "version": "2.13.0",
+      "version": "2.13.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": [],
@@ -4242,20 +3722,20 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-runtime/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-runtime/2.13.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-runtime/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-runtime/2.13.1/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "tauri-utils",
-      "version": "2.11.0",
+      "version": "2.11.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": [
@@ -4279,13 +3759,13 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri-utils/2.11.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-utils/2.11.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri-utils/2.11.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri-utils/2.11.1/download"
         }
       ],
       "artifacts": []
@@ -4310,7 +3790,7 @@
     },
     {
       "name": "tauri",
-      "version": "2.13.0",
+      "version": "2.13.1",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Apache-2.0 OR MIT",
       "features": [
@@ -4333,13 +3813,13 @@
           "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "original": "LICENSE-APACHE-2.0",
-          "source": "https://crates.io/api/v1/crates/tauri/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri/2.13.1/download"
         },
         {
           "file": "texts/9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d.txt",
           "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "original": "LICENSE-MIT",
-          "source": "https://crates.io/api/v1/crates/tauri/2.13.0/download"
+          "source": "https://crates.io/api/v1/crates/tauri/2.13.1/download"
         }
       ],
       "artifacts": []
@@ -4445,7 +3925,7 @@
       "version": "0.2.32",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
-      "features": ["formatting", "parsing", "serde"],
+      "features": ["formatting", "parsing"],
       "usage": "build-support",
       "selectedLicense": "MIT",
       "texts": [
@@ -4469,16 +3949,7 @@
       "version": "0.3.55",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "MIT OR Apache-2.0",
-      "features": [
-        "alloc",
-        "default",
-        "formatting",
-        "macros",
-        "parsing",
-        "serde",
-        "serde-well-known",
-        "std"
-      ],
+      "features": ["alloc", "default", "formatting", "macros", "parsing", "std"],
       "usage": "runtime",
       "selectedLicense": "MIT",
       "texts": [
@@ -4511,36 +3982,6 @@
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
           "source": "https://crates.io/api/v1/crates/tinystr/0.8.4/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "tinyvec",
-      "version": "1.13.3",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "Zlib OR Apache-2.0 OR MIT",
-      "features": ["alloc", "grab_spare_slice", "std"],
-      "usage": "build-support",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
-          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-          "original": "LICENSE-APACHE.md",
-          "source": "https://crates.io/api/v1/crates/tinyvec/1.13.3/download"
-        },
-        {
-          "file": "texts/fd80a26fbb3f644af1fa994134446702932968519797227e07a1368dea80f0bc.txt",
-          "sha256": "fd80a26fbb3f644af1fa994134446702932968519797227e07a1368dea80f0bc",
-          "original": "LICENSE-MIT.md",
-          "source": "https://crates.io/api/v1/crates/tinyvec/1.13.3/download"
-        },
-        {
-          "file": "texts/84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151.txt",
-          "sha256": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151",
-          "original": "LICENSE-ZLIB.md",
-          "source": "https://crates.io/api/v1/crates/tinyvec/1.13.3/download"
         }
       ],
       "artifacts": []
@@ -4669,48 +4110,6 @@
           "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6",
           "original": "LICENSE-MIT",
           "source": "https://crates.io/api/v1/crates/toml_writer/1.1.3%2Bspec-1.1.0/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "tracing-core",
-      "version": "0.1.36",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT",
-      "features": ["once_cell", "std"],
-      "usage": "runtime",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1.txt",
-          "sha256": "898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1",
-          "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/tracing-core/0.1.36/download"
-        },
-        {
-          "file": "texts/58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79.txt",
-          "sha256": "58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79",
-          "original": "src/spin/LICENSE",
-          "source": "https://crates.io/api/v1/crates/tracing-core/0.1.36/download"
-        }
-      ],
-      "artifacts": []
-    },
-    {
-      "name": "tracing",
-      "version": "0.1.44",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "license": "MIT",
-      "features": ["std"],
-      "usage": "runtime",
-      "selectedLicense": "MIT",
-      "texts": [
-        {
-          "file": "texts/898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1.txt",
-          "sha256": "898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1",
-          "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/tracing/0.1.44/download"
         }
       ],
       "artifacts": []
