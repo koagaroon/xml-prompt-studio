@@ -51,6 +51,9 @@ describe("minimum Node API compatibility and TypeScript toolchain verification",
     };
     const baseLock = {
       packages: {
+        "node_modules/typescript-release": { name: "typescript", version: "7.0.9" },
+        "node_modules/typescript": { name: "@typescript/typescript6", version: "6.0.4" },
+        "node_modules/@typescript/old": { name: "typescript", version: ts.version },
         "": {
           devDependencies: { ...baseRoot.devDependencies },
         },
@@ -69,6 +72,24 @@ describe("minimum Node API compatibility and TypeScript toolchain verification",
       verifyFileExists: async () => {},
     });
     assert.equal(summaries.length, 2);
+
+    for (const [name, version, expected] of /** @type {const} */ ([
+      ["typescript-release", "7.0.10", /exact locked version/u],
+      ["typescript", "6.0.3", /exact locked version/u],
+      ["@typescript/old", "6.99.99", /compatibility engine/u],
+    ])) {
+      const packages = structuredClone(baseLock.packages);
+      packages[`node_modules/${name}`].version = version;
+      await assert.rejects(
+        verifyTypeScriptToolchains({
+          rootPackageJson: baseRoot,
+          packageLock: { packages },
+          readJsonFile: validPkg,
+          verifyFileExists: async () => {},
+        }),
+        expected
+      );
+    }
 
     // Rejects prerelease installed compiler even when parseInt would parse major 7.
     await assert.rejects(
