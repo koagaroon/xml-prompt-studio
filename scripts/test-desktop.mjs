@@ -42,7 +42,9 @@ const profile = await mkdtemp(join(temp, "xml-prompt-test-"));
 
 /** @param {string} command */
 function powershell(command) {
-  return execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", command], {
+  // The Windows console code page can corrupt Unicode before Node decodes the output.
+  const utf8Command = "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); " + command;
+  return execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", utf8Command], {
     encoding: "utf8",
     windowsHide: true,
     timeout: 10000,
