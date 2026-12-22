@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "skipLibCheck": false },
+  "include": ["scripts/test-browser.mjs", "scripts/test-desktop.mjs", "scripts/lib/ui-smoke.mjs"],
+  "exclude": []
+}

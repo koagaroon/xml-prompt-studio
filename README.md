@@ -251,6 +251,21 @@ npm run typecheck:ts7
 npm run typecheck:ts6
 ```
 
+Windows 界面测试使用已安装的 Microsoft Edge 与 WebView2，无需单独下载浏览器或驱动。先构建，再运行对应的测试。
+
+The Windows interface tests use the installed Microsoft Edge and WebView2. Build each target before running its test.
+
+```powershell
+npm run build
+npm run test:browser
+npm run tauri build -- --debug --no-bundle --ci
+npm run test:desktop
+```
+
+浏览器测试仅在测试页面中模拟剪贴板。桌面测试会打开调试版应用，使用独立的临时 WebView2 配置和本地调试端口，测试后退出。仅 GitHub 托管的临时 Windows 环境会写入并读回实际剪贴板，本机测试不会修改剪贴板。
+
+The browser test captures copy requests inside its test page. The desktop test launches the debug app with a temporary WebView2 profile and loopback debugging port, then closes the test app. Only the disposable GitHub-hosted Windows job writes and reads the system clipboard. Local runs leave the clipboard untouched.
+
 发布构建使用原生 TypeScript 7 进行类型检查，并以 `typescript-release` 别名安装，避免与 `typescript-eslint` 为实验性 TypeScript 7.1 支持使用的 `@typescript/native` 名称冲突。ESLint 和 `typescript-eslint` 通过官方 `@typescript/typescript6` 兼容包继续使用 TypeScript 6 的程序化 API。请使用上面的 `npm run typecheck:*` 脚本，不要依赖裸 `tsc` 或 `npx tsc` 的解析顺序。
 
 Release builds use native TypeScript 7 for type-checking, installed as `typescript-release` to avoid colliding with the `@typescript/native` name that `typescript-eslint` uses for experimental TypeScript 7.1 support. ESLint and `typescript-eslint` continue to use TypeScript 6's programmatic API through the official `@typescript/typescript6` compatibility package. Use the `npm run typecheck:*` scripts above instead of relying on bare `tsc` or `npx tsc` resolution order.
@@ -376,5 +391,6 @@ The **Licenses** button opens frontend licenses, bundled asset attributions, and
 | [Prettier](https://prettier.io/)                                    | MIT               | JavaScript、TypeScript、CSS、JSON 与 Markdown 格式化 / JavaScript, TypeScript, CSS, JSON, and Markdown formatting |
 | [Stylelint](https://stylelint.io/)                                  | MIT               | CSS 代码检查 / CSS linting                                                                                        |
 | [audit-ci](https://github.com/IBM/audit-ci)                         | Apache-2.0        | 开发依赖审计例外的到期管理 / Expiry handling for development audit exceptions                                     |
+| [Playwright Core](https://playwright.dev/)                          | Apache-2.0        | Edge 和 WebView2 界面测试 / Edge and WebView2 interface tests                                                     |
 | [Vitest](https://vitest.dev/)                                       | MIT               | 单元测试 / Unit testing                                                                                           |
 | [tempfile](https://docs.rs/tempfile/)                               | MIT OR Apache-2.0 | Rust 测试的临时目录管理 / Temporary directories for Rust tests                                                    |

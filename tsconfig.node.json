@@ -12,5 +12,6 @@
     "allowSyntheticDefaultImports": true,
     "types": ["node"]
   },
+  "exclude": ["scripts/test-browser.mjs", "scripts/test-desktop.mjs", "scripts/lib/ui-smoke.mjs"],
   "include": ["vite.config.ts", "eslint.config.js", "scripts/**/*.mjs"]
 }
