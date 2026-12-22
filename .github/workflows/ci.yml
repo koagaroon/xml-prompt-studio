@@ -62,6 +62,10 @@ jobs:
       - name: Build the production frontend
         run: npm run build
 
+      - name: Test the built frontend in Microsoft Edge
+        timeout-minutes: 4
+        run: npm run test:browser
+
       - name: Verify generated native icons
         run: npm run icons:check
 
@@ -137,4 +141,28 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml --locked
 
       - name: Smoke-test the Tauri build entry point
-        run: npm run tauri build -- --debug --no-bundle --ci
+        shell: pwsh
+        run: |
+          # Elevated WebView2 hosts ignore browser arguments supplied through the environment.
+          # Pass a loopback port through Tauri only for this disposable debug build.
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            npm run tauri build -- --debug --no-bundle --ci
+            exit $LASTEXITCODE
+          }
+          $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+          $listener.Start()
+          try { $port = $listener.LocalEndpoint.Port } finally { $listener.Stop() }
+          $config = Get-Content -Raw -Encoding utf8 src-tauri/tauri.conf.json | ConvertFrom-Json -AsHashtable
+          $windows = $config.app.windows
+          if ($windows.Count -ne 1 -or $windows[0].label -ne 'main') { throw 'Review the test window configuration.' }
+          $windows[0].additionalBrowserArgs = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port"
+          $overlay = Join-Path $env:RUNNER_TEMP 'xml-webview-test.json'
+          @{ app = @{ windows = $windows } } | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $overlay -Encoding utf8
+          "XML_TEST_WEBVIEW_PORT=$port" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          npm run tauri build -- --debug --no-bundle --ci --config "$overlay"
+
+      - name: Test the Windows debug app in WebView2
+        timeout-minutes: 4
+        run: npm run test:desktop
+        env:
+          XML_TEST_CLIPBOARD: ${{ runner.environment == 'github-hosted' && '1' || '0' }}
