@@ -204,16 +204,20 @@ export default function App() {
   );
 
   const deferredValidationIssues = useMemo(() => validateDocument(deferredRoots), [deferredRoots]);
+  const [requestedPage, setRequestedPage] = useState(0);
   const previewBuild = useMemo(() => {
-    if (deferredValidationIssues.length > 0) {
-      return { xml: "", lines: [] };
+    if (deferredValidationIssues.length > 0) return null;
+    try {
+      return buildPreview(deferredRoots, requestedPage);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      return null;
     }
-    return buildPreview(deferredRoots);
-  }, [deferredRoots, deferredValidationIssues]);
+  }, [deferredRoots, deferredValidationIssues, requestedPage]);
 
   const previewPending = deferredRoots !== roots;
-  const xmlPreview = previewBuild.xml;
-  const previewLines = previewBuild.lines;
+  const xmlPreview = previewBuild?.xml ?? "";
+  const previewFailed = !previewBuild && deferredValidationIssues.length === 0;
 
   useEffect(() => {
     if (!previewPending && copyWaitNoticeRef.current) {
@@ -711,6 +715,10 @@ export default function App() {
       }
     }
 
+    if (!previewBuild) {
+      showError("Preview unavailable. Reduce the document size before copying XML.");
+      return;
+    }
     const liveXml = xmlPreview;
 
     clearMessage();
@@ -871,7 +879,11 @@ export default function App() {
 
         <PreviewColumn
           xmlPreview={xmlPreview}
-          previewLines={previewLines}
+          previewLines={previewBuild?.lines ?? []}
+          previewFailed={previewFailed}
+          page={previewBuild?.page ?? 0}
+          pageCount={previewBuild?.pageCount ?? 0}
+          onPageChange={setRequestedPage}
           activeNodeId={activeNode.id}
           previewPending={previewPending}
           copyToken={copyToken}
