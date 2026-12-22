@@ -118,7 +118,7 @@ export function decodeSnapshotFile(data, path) {
 }
 
 /** @param {string} text */
-function cargoLockedIdentities(text) {
+export function collectCargoLockEntries(text) {
   if (typeof text !== "string" || text.length > 2 * 1024 * 1024) {
     throw new MonitorError("Cargo release lock is not bounded text.");
   }
@@ -129,17 +129,15 @@ function cargoLockedIdentities(text) {
   if (sections.length === 0 || sections.length > 2000) {
     throw new MonitorError("Cargo release lock has an invalid package inventory.");
   }
-  const identities = new Set();
-  for (const section of sections) {
+  return sections.map((section) => {
     const name = /^name = "([A-Za-z0-9_-]+)"$/mu.exec(section)?.[1];
     const version = /^version = "([^"]+)"$/mu.exec(section)?.[1];
     const source = /^source = "([^"]+)"$/mu.exec(section)?.[1];
     if (!name || !version || !cargoLockVersionPattern.test(version)) {
       throw new MonitorError("Cargo release lock contains an unsupported package identity.");
     }
-    identities.add(JSON.stringify([name, version, source]));
-  }
-  return identities;
+    return { name, version, source };
+  });
 }
 
 /** @param {Record<string, unknown>} entry */
@@ -209,7 +207,11 @@ export function collectReleasePackages({ npmLock, cargoLock, nativeInventory }) 
   ) {
     throw new MonitorError("Release native inventory has an unsupported Windows coverage profile.");
   }
-  const locked = cargoLockedIdentities(cargoLock);
+  const locked = new Set(
+    collectCargoLockEntries(cargoLock).map(({ name, version, source }) =>
+      JSON.stringify([name, version, source])
+    )
+  );
   let runtimeCount = 0;
   for (const entry of nativeInventory.packages) {
     if (
@@ -261,7 +263,7 @@ export function compareReleasePackages(released, development) {
 /**
  * @param {ReleaseSnapshot} development
  * @param {string} revision
- * @param {{ fetchGitHub: (path: string) => Promise<unknown>, queryBatch: (payload: { queries: { package: { ecosystem: string, name: string }, version: string, page_token?: string }[] }) => Promise<unknown>, osvExceptions?: import("./dependency-release-audit.mjs").OsvAuditException[] }} requests
+ * @param {{ fetchGitHub: (path: string) => Promise<unknown>, queryBatch: (payload: import("./dependency-release-audit.mjs").AdvisoryBatch) => Promise<unknown>, osvExceptions?: import("./dependency-release-audit.mjs").OsvAuditException[] }} requests
  * @returns {Promise<{ rows: import("./dependency-currency.mjs").CurrencyRow[], detail: string }>}
  */
 export async function checkReleasedDependencies(development, revision, requests) {
