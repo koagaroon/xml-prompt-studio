@@ -1,7 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { parseStableSemver } from "./lib/dependency-currency.mjs";
+import {
+  isRecord,
+  parseNpmAlias,
+  parseStableSemver,
+  satisfiesNpmRequirement,
+} from "./lib/dependency-currency.mjs";
 
 /**
  * @typedef {{
@@ -48,7 +53,7 @@ export const DEFAULT_TOOLCHAINS = /** @type {const} @satisfies {readonly Toolcha
 /**
  * @param {{
  *   rootPackageJson: Record<string, unknown>,
- *   packageLock?: Record<string, unknown>,
+ *   packageLock: Record<string, unknown>,
  *   toolchains?: readonly ToolchainSpec[],
  *   readJsonFile?: (url: URL) => Promise<Record<string, unknown>>,
  *   verifyFileExists?: (url: URL) => Promise<void>,
@@ -64,22 +69,17 @@ export async function verifyTypeScriptToolchains({
     await readFile(url);
   },
 }) {
-  const devDependencies =
-    typeof rootPackageJson.devDependencies === "object" && rootPackageJson.devDependencies !== null
-      ? /** @type {Record<string, unknown>} */ (rootPackageJson.devDependencies)
-      : {};
-  const lockRootDevDeps =
-    packageLock &&
-    typeof packageLock.packages === "object" &&
-    packageLock.packages !== null &&
-    typeof (/** @type {Record<string, unknown>} */ (packageLock.packages)[""]) === "object" &&
-    /** @type {Record<string, unknown>} */ (packageLock.packages)[""] !== null
-      ? /** @type {Record<string, unknown>} */ (
-          /** @type {Record<string, unknown>} */ (
-            /** @type {Record<string, unknown>} */ (packageLock.packages)[""]
-          ).devDependencies ?? {}
-        )
-      : null;
+  const devDependencies = rootPackageJson.devDependencies;
+  const locked = packageLock.packages;
+  if (
+    !isRecord(devDependencies) ||
+    !isRecord(locked) ||
+    !isRecord(locked[""]) ||
+    !isRecord(locked[""].devDependencies)
+  ) {
+    throw new Error("Missing compiler declarations in package.json or package-lock.json.");
+  }
+  const lockRootDevDeps = locked[""].devDependencies;
 
   /** @type {string[]} */
   const summaries = [];
@@ -93,7 +93,7 @@ export async function verifyTypeScriptToolchains({
       );
     }
 
-    if (lockRootDevDeps !== null && lockRootDevDeps[toolchain.alias] !== declaredSpec) {
+    if (lockRootDevDeps[toolchain.alias] !== declaredSpec) {
       throw new Error(
         `package-lock.json devDependencies.${toolchain.alias} (${String(lockRootDevDeps[toolchain.alias])}) does not match package.json (${declaredSpec})`
       );
@@ -127,6 +127,20 @@ export async function verifyTypeScriptToolchains({
       );
     }
 
+    const entry = locked[`node_modules/${toolchain.alias}`];
+    const spec = parseNpmAlias(declaredSpec);
+    if (
+      !isRecord(entry) ||
+      entry.name !== toolchain.expectedPackageName ||
+      entry.version !== version ||
+      !spec ||
+      !satisfiesNpmRequirement(version, spec.range)
+    ) {
+      throw new Error(
+        `Installed ${toolchain.alias} ${String(version)} must match the exact locked version and ${declaredSpec}.`
+      );
+    }
+
     const effectiveVersion = toolchain.getEffectiveVersion();
 
     if (toolchain.expectedEffectiveMajor !== null) {
@@ -135,6 +149,18 @@ export async function verifyTypeScriptToolchains({
       if (parsedEffective === null || parsedEffective.major !== toolchain.expectedEffectiveMajor) {
         throw new Error(
           `Expected the ${toolchain.label} TypeScript engine to be stable major ${toolchain.expectedEffectiveMajor}, got ${String(effectiveVersion)}`
+        );
+      }
+      const engine =
+        locked["node_modules/typescript/node_modules/@typescript/old"] ??
+        locked["node_modules/@typescript/old"];
+      if (
+        !isRecord(engine) ||
+        engine.name !== "typescript" ||
+        engine.version !== effectiveVersion
+      ) {
+        throw new Error(
+          `TypeScript compatibility engine ${String(effectiveVersion)} does not match the locked version.`
         );
       }
     }
