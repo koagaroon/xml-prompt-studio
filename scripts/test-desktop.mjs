@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -16,6 +18,15 @@ if (testClipboard) {
 const target = process.env.CARGO_TARGET_DIR || "src-tauri/target";
 const executable = await realpath(resolve(target, "debug", "xml-prompt-studio.exe"));
 const temp = await realpath(tmpdir());
+// Choose a loopback port so discovery does not depend on a WebView2 profile file.
+const listener = createServer();
+listener.listen({ host: "127.0.0.1", port: 0, exclusive: true });
+await once(listener, "listening");
+const address = listener.address();
+assert.ok(address && typeof address === "object");
+const endpoint = "http://127.0.0.1:" + address.port;
+listener.close();
+await once(listener, "close");
 const profile = await mkdtemp(join(temp, "xml-prompt-test-"));
 
 /** @param {string} command */
@@ -29,21 +40,30 @@ function powershell(command) {
 
 /** @param {import("node:child_process").ChildProcess} child */
 async function testEndpoint(child) {
-  // Port zero makes WebView2 pick a free port and record the exact socket in this fresh profile.
-  const portFile = join(profile, "EBWebView", "DevToolsActivePort");
-  for (let attempt = 0; attempt < 300; attempt++) {
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
     assert.equal(child.exitCode, null, "The desktop app exited during startup.");
-    const contents = await readFile(portFile, "utf8").catch((error) => {
-      if (error.code !== "ENOENT") throw error;
-      return "";
-    });
-    const [port, path] = contents.trim().split(/\r?\n/u);
-    if (/^\d{1,5}$/u.test(port) && /^\/devtools\/browser\/[a-f0-9-]+$/iu.test(path)) {
-      return "ws://127.0.0.1:" + port + path;
+    const response = await fetch(endpoint + "/json/list", {
+      redirect: "error",
+      signal: AbortSignal.timeout(1500),
+    }).catch(() => null);
+    if (response?.ok) {
+      const targets = await response.json();
+      if (!Array.isArray(targets)) throw new Error("Unexpected WebView2 target list.");
+      if (
+        targets.some(
+          (t) =>
+            t?.type === "page" &&
+            typeof t.url === "string" &&
+            /^https?:\/\/tauri\.localhost\/$/u.test(t.url)
+        )
+      ) {
+        return endpoint;
+      }
     }
-    await delay(100);
+    await delay(200);
   }
-  throw new Error("WebView2 did not publish the test profile's DevTools endpoint.");
+  throw new Error("No Tauri page appeared on the isolated WebView2 debugging port.");
 }
 
 console.log(
@@ -56,7 +76,7 @@ const child = spawn(executable, [], {
     ...process.env,
     WEBVIEW2_USER_DATA_FOLDER: profile,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-      "--remote-debugging-address=127.0.0.1 --remote-debugging-port=0",
+      "--remote-debugging-address=127.0.0.1 --remote-debugging-port=" + address.port,
   },
 });
 const exited = new Promise((resolveExit) => {
@@ -74,6 +94,7 @@ try {
   const page = context.pages()[0] ?? (await context.waitForEvent("page", { timeout: 15000 }));
   page.setDefaultTimeout(15000);
   await page.waitForURL(/^https?:\/\/tauri\.localhost\/$/u);
+  assert.equal(await page.title(), "XML Prompt Studio");
   const errors = /** @type {Error[]} */ ([]);
   page.on("pageerror", (error) => errors.push(error));
   page.on("console", (message) => {
