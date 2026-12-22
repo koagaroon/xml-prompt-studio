@@ -1,12 +1,13 @@
 // ESLint flat config (ESLint 9+). Matches Vite's React+TypeScript template
 // recommendations: typescript-eslint base + react-hooks + react-refresh.
+import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
-export default tseslint.config(
+export default defineConfig(
   // Generated outputs and external sources we don't lint.
   {
     ignores: ["dist", "src-tauri/target", "src-tauri/gen", "node_modules"],
@@ -19,7 +20,8 @@ export default tseslint.config(
       globals: globals.browser,
     },
     plugins: {
-      "react-hooks": reactHooks,
+      // The plugin's nested preset catalog isn't an ESLint config. Register only its rules and metadata.
+      "react-hooks": { meta: reactHooks.meta, rules: reactHooks.rules },
       "react-refresh": reactRefresh,
     },
     rules: {

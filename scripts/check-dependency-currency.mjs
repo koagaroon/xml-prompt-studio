@@ -19,6 +19,14 @@ import {
   reportExitCode,
   validateInstallScriptPolicy,
 } from "./lib/dependency-currency.mjs";
+import {
+  checkAllAdvisories,
+  checkRegistry,
+  lockedPackages,
+  nodeCurrency,
+  parseCrateIndex,
+  sparsePath,
+} from "./lib/dependency-lockfiles.mjs";
 import { createJsonRequester } from "./lib/dependency-requests.mjs";
 import { readOsvAuditPolicy } from "./lib/dependency-release-audit.mjs";
 import { checkReleasedDependencies } from "./lib/dependency-release.mjs";
@@ -66,7 +74,10 @@ async function readJson(path) {
 /** @param {import("./lib/dependency-currency.mjs").CurrencyRow[]} rows @param {string} [detail] */
 export function renderBoundedOutput(rows, detail = "") {
   try {
-    return { report: renderReport(rows) + detail, failed: false };
+    const report = renderReport(rows) + detail;
+    if (Buffer.byteLength(report, "utf8") > 256 * 1024)
+      throw new MonitorError("Combined report exceeds the output size limit.");
+    return { report, failed: false };
   } catch (error) {
     const fallbackRows = [errorRow("Monitor", "report generation", "unknown", error)];
     return { report: renderReport(fallbackRows), failed: true };
@@ -338,22 +349,68 @@ async function checkRelease(npmLock, osvExceptions) {
     return await checkReleasedDependencies({ npmLock, cargoLock, nativeInventory }, revision, {
       fetchGitHub: fetchGitHubJson,
       osvExceptions,
-      queryBatch: (jsonBody) =>
-        requestJson("https://api.osv.dev/v1/querybatch", {
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            "User-Agent": userAgent,
-          },
-          maxBytes: 4 * 1024 * 1024,
-          jsonBody,
-        }),
+      queryBatch: queryOsv,
     });
   } catch (error) {
     return {
       rows: [errorRow("Released advisories", "release inspection inputs", "unknown", error)],
       detail: "",
     };
+  }
+}
+
+/** @param {import("./lib/dependency-release-audit.mjs").AdvisoryBatch} jsonBody */
+function queryOsv(jsonBody) {
+  return requestJson("https://api.osv.dev/v1/querybatch", {
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": userAgent,
+    },
+    maxBytes: 4 * 1024 * 1024,
+    jsonBody,
+  });
+}
+
+/** @param {unknown} packageJson @param {unknown} lockfile @param {Promise<import("./lib/dependency-currency.mjs").CargoTarget[]>} cargoTargets */
+async function checkLockfiles(packageJson, lockfile, cargoTargets) {
+  try {
+    const packages = lockedPackages(
+      lockfile,
+      await readText(resolve(projectRoot, "src-tauri", "Cargo.lock"))
+    );
+    const sparse = createJsonRequester(fetch, undefined, parseCrateIndex);
+    const npmTargets = collectNpmTargets(packageJson, lockfile);
+    const rustTargets = await cargoTargets;
+    return (
+      await Promise.all([
+        checkAllAdvisories(packages, queryOsv).catch((error) => [
+          errorRow("OSV", "Full lockfiles", "unknown", error),
+        ]),
+        checkRegistry(
+          packages.filter((p) => p.ecosystem === "npm"),
+          npmTargets,
+          (name) =>
+            requestJson(
+              "https://registry.npmjs.org/-/package/" + encodeURIComponent(name) + "/dist-tags",
+              { headers: npmHeaders, maxBytes: 128 * 1024 }
+            )
+        ).catch((error) => [errorRow("npm", "Indirect stable versions", "incomplete", error)]),
+        checkRegistry(
+          packages.filter((p) => p.ecosystem === "crates.io"),
+          rustTargets,
+          (name) =>
+            sparse("https://index.crates.io/" + sparsePath(name), {
+              headers: { "User-Agent": userAgent },
+              maxBytes: 8 * 1024 * 1024,
+            })
+        ).catch((error) => [
+          errorRow("Cargo", "Withdrawals and indirect versions", "incomplete", error),
+        ]),
+      ])
+    ).flat();
+  } catch (error) {
+    return [errorRow("Full lockfiles", "Package inventory", "unknown", error)];
   }
 }
 
@@ -396,6 +453,15 @@ async function main() {
   const releasedDependencies = checkRelease(lockfile, osvExceptions);
   const rows = (
     await Promise.all([
+      requestJson("https://nodejs.org/dist/index.json", {
+        headers: cratesHeaders,
+        maxBytes: 2 * 1024 * 1024,
+      })
+        .then((data) => [nodeCurrency(packageJson, process.versions.node, data)])
+        .catch((error) => [
+          errorRow("Node.js toolchain", "Windows LTS releases", "unknown", error),
+        ]),
+      checkLockfiles(packageJson, lockfile, cargoTargets),
       checkNpm(packageJson, lockfile, npmrc, cargoTargets),
       checkCargo(cargoManifest, rustToolchain, cargoTargets),
       checkToolchains(packageJson, rustToolchain, {

@@ -1215,6 +1215,7 @@ describe("deterministic reporting", () => {
     ]);
     assert.match(report, /direct npm\/Cargo dependencies, selected derived packages/u);
     assert.match(report, /pinned build tools, and GitHub Actions/u);
+    assert.match(report, /indirect versions, Cargo withdrawals, and advisory matches/u);
     assert.match(report, /Runtime dependencies may contribute to the executable/u);
     assert.match(report, /Routine version updates \(actionable\) exit 0/u);
     assert.match(report, /audit:dependencies; Dependabot alerts remain separate/u);

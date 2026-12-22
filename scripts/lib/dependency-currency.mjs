@@ -11,7 +11,7 @@
  * @typedef {{ identifier: string, repository: string, pin: string, declaredTag: string, locations: string[] }} ActionReference
  */
 
-const SEMVER_PATTERN =
+export const SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
 const PACKAGE_NAME_PATTERN = /^(?:@[a-z0-9._~-]+\/)?[a-z0-9._~-]+$/u;
 const FULL_SHA_PATTERN = /^[0-9a-f]{40}$/iu;
@@ -1264,7 +1264,8 @@ export function renderReport(rows) {
     "",
     `current=${counts.current} actionable=${counts.actionable} hold=${counts.hold} advisory=${counts.advisory} error=${counts.error}`,
     "",
-    "Development currency coverage: direct npm/Cargo dependencies, selected derived packages, pinned build tools, and GitHub Actions.",
+    "Development coverage includes Node.js, direct npm/Cargo dependencies, selected derived packages, pinned build tools, and GitHub Actions.",
+    "Full lockfile checks summarize indirect versions, Cargo withdrawals, and advisory matches across all targets.",
     "Runtime dependencies may contribute to the executable; development, build, test, and toolchain entries describe maintainer build inputs.",
     "Routine version updates (actionable) exit 0; unreviewed released-package advisories exit 1 and monitor errors exit 2. Full-build npm and current Windows runtime OSV audits run via audit:dependencies; Dependabot alerts remain separate.",
     "",
