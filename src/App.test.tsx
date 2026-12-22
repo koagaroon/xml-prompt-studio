@@ -144,6 +144,7 @@ vi.mock("react", async (importOriginal) => {
 vi.mock("./tauri", () => tauriMocks);
 
 import App from "./App";
+import * as xml from "./xml";
 import { DEFAULT_PRESET_CHIPS, PRESET_CHIPS_STORAGE_KEY } from "./presets";
 import { THEME_STORAGE_KEY } from "./theme";
 
@@ -1327,6 +1328,26 @@ describe("IME composition preedit safety and preset chip workflows", () => {
 });
 
 describe("Copy XML pipeline, deferred preview pending guard, and theme/storage resilience", () => {
+  it("keeps editing available and blocks copy after a preview size failure until a successful edit", async () => {
+    const view = createHarness();
+    const build = vi.spyOn(xml, "buildPreview");
+    try {
+      build.mockImplementationOnce(() => {
+        throw new RangeError("String too long");
+      });
+      view.type(view.byName("textContent"), "keep editing");
+      expect(view.byName("textContent").value).toBe("keep editing");
+      expect(view.byClass("preview-empty")[0]?.textContent).toContain("Preview unavailable");
+      await view.click(view.button("Copy XML"));
+      expect(tauriMocks.copyXmlToClipboard).not.toHaveBeenCalled();
+      view.type(view.byName("textContent"), "ok");
+      await view.click(view.button("Copy XML"));
+      expect(tauriMocks.copyXmlToClipboard).toHaveBeenCalledWith(expect.stringContaining(">ok<"));
+    } finally {
+      build.mockRestore();
+    }
+  });
+
   it("blocks stale copies while deferred preview is pending, auto-clears the warning, snapshots in-flight XML, and handles concurrent copies", async () => {
     const view = createHarness();
     view.type(view.byName("textContent"), "First version");

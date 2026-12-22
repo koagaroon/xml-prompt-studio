@@ -18,35 +18,45 @@ export function validateDocument(roots: XmlNode[]): ValidationIssue[] {
   return issues;
 }
 
-// Renders the forest: each top-level section at depth 0, with a blank
-// separator line between consecutive sections (the standard multi-section
-// prompt shape). The separator participates in `lines`, so the copied XML
-// (join of line texts) and the on-screen preview remain projections of the
-// same array — the same-source invariant survives the forest model.
-export function buildPreview(roots: XmlNode[]): {
-  xml: string;
-  lines: PreviewLine[];
-} {
+export const PREVIEW_PAGE_SIZE = 1000;
+
+// Build the full copy payload and the visible page from the same rows. Keep
+// only one page of row objects, even for input consisting mostly of newlines.
+export function buildPreview(roots: XmlNode[], requestedPage = 0) {
+  const chunks: string[] = [];
+  const text: string[] = [];
   const lines: PreviewLine[] = [];
+  const append = (line: PreviewLine) => {
+    if (text.length === PREVIEW_PAGE_SIZE) {
+      chunks.push(text.join("\n"));
+      text.length = 0;
+      if (chunks.length <= requestedPage) lines.length = 0;
+    }
+    if (chunks.length <= requestedPage) lines.push(line);
+    text.push(line.text);
+  };
 
   roots.forEach((root, index) => {
     if (index > 0) {
       // Keyed to the PRECEDING section's id: each section emits at most
       // one trailing separator, so the (nodeId, kind) uniqueness that
       // App.tsx's React keys rely on holds. See PreviewLine in types.ts.
-      lines.push({
+      append({
         text: "",
         nodeId: roots[index - 1].id,
         primary: false,
         kind: "separator",
       });
     }
-    lines.push(...renderNode(root, 0));
+    renderNode(root, 0, append);
   });
 
+  chunks.push(text.join("\n"));
   return {
-    xml: lines.map((line) => line.text).join("\n"),
+    xml: chunks.join("\n"),
     lines,
+    page: Math.min(requestedPage, chunks.length - 1),
+    pageCount: chunks.length,
   };
 }
 
@@ -58,7 +68,7 @@ export function buildPreview(roots: XmlNode[]): {
 // Invariant: at most one line per (nodeId, kind) tuple. Preview rows use
 // `${nodeId}-${kind}` as their React key so sibling reordering and edits
 // preserve stable keys.
-function renderNode(node: XmlNode, depth: number): PreviewLine[] {
+function renderNode(node: XmlNode, depth: number, append: (line: PreviewLine) => void): void {
   const indent = "  ".repeat(depth);
   // This trim is LOAD-BEARING, not redundant next to validation:
   // validation passes " feedback " (it validates the trimmed name), so
@@ -75,69 +85,68 @@ function renderNode(node: XmlNode, depth: number): PreviewLine[] {
   // contract, not a semantic distinction between the two empty XML forms.
   if (node.children.length === 0 && textContent === "") {
     // Empty-element tag (production [44]): `<x/>`
-    return [
-      {
-        text: `${indent}<${tagName}/>`,
-        nodeId: node.id,
-        primary: true,
-        kind: "self-closing",
-      },
-    ];
+    append({
+      text: `${indent}<${tagName}/>`,
+      nodeId: node.id,
+      primary: true,
+      kind: "self-closing",
+    });
+    return;
   }
 
   if (node.children.length === 0 && !hasLineBreak(textContent)) {
     // Start-tag + single-line char data + end-tag on one line
-    return [
-      {
-        text: `${indent}<${tagName}>${textContent}</${tagName}>`,
-        nodeId: node.id,
-        primary: true,
-        kind: "single-line",
-      },
-    ];
+    append({
+      text: `${indent}<${tagName}>${textContent}</${tagName}>`,
+      nodeId: node.id,
+      primary: true,
+      kind: "single-line",
+    });
+    return;
   }
 
   // Multi-line block: opening tag, optional indented text lines, optional
   // child elements, and aligned closing tag on its own line.
-  const lines: PreviewLine[] = [
-    {
-      text: `${indent}<${tagName}>`,
-      nodeId: node.id,
-      primary: true,
-      kind: "open",
-    },
-  ];
+  append({
+    text: `${indent}<${tagName}>`,
+    nodeId: node.id,
+    primary: true,
+    kind: "open",
+  });
 
   if (textContent !== "") {
-    lines.push(...renderTextLines(node.id, indent, textContent));
+    const breaks = /\r\n|\r|\n/gu;
+    let start = 0;
+    let index = 0;
+    for (;;) {
+      const match = breaks.exec(textContent);
+      const line = textContent.slice(start, match?.index);
+      append({
+        text: line === "" ? "" : `${indent}  ${line}`,
+        nodeId: node.id,
+        primary: false,
+        kind: `text-${index}`,
+      });
+      if (!match) break;
+      start = breaks.lastIndex;
+      index += 1;
+    }
   }
 
   node.children.forEach((child) => {
-    lines.push(...renderNode(child, depth + 1));
+    renderNode(child, depth + 1, append);
   });
 
-  lines.push({
+  append({
     text: `${indent}</${tagName}>`,
     nodeId: node.id,
     primary: false,
     kind: "close",
   });
-
-  return lines;
 }
 
 function hasLineBreak(value: string): boolean {
   return value.includes("\n") || value.includes("\r");
-}
-
-function renderTextLines(nodeId: string, indent: string, textContent: string): PreviewLine[] {
-  const contentIndent = `${indent}  `;
-  return textContent.split(/\r\n|\r|\n/u).map((line, index) => ({
-    text: line === "" ? "" : `${contentIndent}${line}`,
-    nodeId,
-    primary: false,
-    kind: `text-${index}`,
-  }));
 }
 
 // W3C XML 1.0 Fifth Edition §2.3 Name production. Don't narrow this back to

@@ -1,13 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { createNode } from "./document";
 import type { XmlNode } from "./types";
-import { buildPreview, isValidXmlName, validateDocument } from "./xml";
+import { buildPreview, isValidXmlName, PREVIEW_PAGE_SIZE, validateDocument } from "./xml";
 
 function node(tagName: string, overrides: Partial<XmlNode> = {}): XmlNode {
   return { ...createNode(tagName), ...overrides };
 }
 
 describe("buildPreview — forest rendering", () => {
+  it("preserves a 150,000-line nested payload without expanding rows into function arguments", () => {
+    const textContent = "test\n".repeat(149_999) + "test";
+    const roots = [node("root", { children: [node("body", { textContent })] })];
+    const first = buildPreview(roots);
+    const last = buildPreview(roots, first.pageCount - 1);
+    expect(first.lines).toHaveLength(PREVIEW_PAGE_SIZE);
+    expect(first.xml).toBe(
+      "<root>\n  <body>\n" + "    test\n".repeat(150_000) + "  </body>\n</root>"
+    );
+    expect(last.xml).toBe(first.xml);
+    expect(last.lines.map((line) => line.text)).toEqual([
+      "    test",
+      "    test",
+      "  </body>",
+      "</root>",
+    ]);
+  });
+
+  it("keeps the exact page boundary, empty rows and separators when navigating and shrinking", () => {
+    const roots = [node("x", { textContent: "\n".repeat(PREVIEW_PAGE_SIZE - 3) })];
+    const single = buildPreview(roots, 1);
+    expect(single.page).toBe(0);
+    expect(single.pageCount).toBe(1);
+    expect(single.lines).toHaveLength(PREVIEW_PAGE_SIZE);
+    roots.push(node("y"));
+    const next = buildPreview(roots, 1);
+    expect(next.pageCount).toBe(2);
+    expect(next.lines.map((line) => line.text)).toEqual(["", "<y/>"]);
+    expect(next.xml).toBe(single.xml + "\n\n<y/>");
+  });
+
   it("renders a single section with no separator", () => {
     const roots = [node("feedback", { textContent: "hi" })];
     const { xml, lines } = buildPreview(roots);

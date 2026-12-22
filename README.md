@@ -143,7 +143,11 @@ The example below shows multiple top-level sections emitted side by side (separa
 
 预览区必须可信：用户看到什么，复制出去的就应该是什么。
 
-The preview is the trust surface: what you see should be what gets copied.
+The preview shows the text that will be copied.
+
+超过 1,000 行时，请使用预览区的滑块翻页。**Copy XML** 会复制全部页面。预览生成失败时，可以继续编辑，恢复预览后才能复制。
+
+For more than 1,000 lines, use the preview slider to change pages. **Copy XML** copies all pages. If the preview exceeds the rendering limit, editing stays available and copying resumes after a successful preview.
 
 ```text
 XmlNode[] forest
@@ -151,9 +155,9 @@ XmlNode[] forest
   v
 buildPreview(roots)
   |
-  +-- PreviewLine[] rendered in the Preview column
+  +-- Current page of PreviewLine[] rendered in the Preview column
   |
-  `-- PreviewLine.text joined with "\n"
+  `-- All PreviewLine.text joined with "\n"
         |
         v
       Clipboard payload
