@@ -1,4 +1,9 @@
-import { MonitorError, isRecord, parseStableSemver } from "./dependency-currency.mjs";
+import {
+  MonitorError,
+  SEMVER_PATTERN,
+  isRecord,
+  parseStableSemver,
+} from "./dependency-currency.mjs";
 
 /**
  * @typedef {"current" | "released"} OsvAuditScope
@@ -25,8 +30,8 @@ const CRATE_NAME = /^[A-Za-z0-9_-]+$/u;
 const ADVISORY_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
 const ISO_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u;
 
-/** @param {unknown} packages @returns {ReleaseAdvisoryResult[]} */
-function validatePackages(packages) {
+/** @param {unknown} packages @param {boolean} [includePrereleases] @returns {ReleaseAdvisoryResult[]} */
+export function validatePackages(packages, includePrereleases = false) {
   if (!Array.isArray(packages) || packages.length > RELEASE_AUDIT_LIMITS.packages) {
     throw new MonitorError("Release advisory package inventory is invalid or exceeds its limit.");
   }
@@ -37,7 +42,9 @@ function validatePackages(packages) {
       (entry.ecosystem !== "npm" && entry.ecosystem !== "crates.io") ||
       typeof entry.name !== "string" ||
       typeof entry.version !== "string" ||
-      parseStableSemver(entry.version) === null ||
+      (includePrereleases
+        ? entry.version.length > 128 || !SEMVER_PATTERN.test(entry.version)
+        : parseStableSemver(entry.version) === null) ||
       (entry.ecosystem === "npm"
         ? entry.name.length > 214 || !NPM_NAME.test(entry.name)
         : entry.name.length > 64 || !CRATE_NAME.test(entry.name))
@@ -81,10 +88,11 @@ function validateResults(response, expectedCount) {
  * Transport timeouts, retries, and response byte limits belong to the injected requester.
  * @param {ReleasePackage[]} packages
  * @param {(payload: AdvisoryBatch) => Promise<unknown>} queryBatch
+ * @param {boolean} [includePrereleases] Include exact prerelease versions only for the full lockfile report.
  * @returns {Promise<ReleaseAdvisoryResult[]>}
  */
-export async function queryReleaseAdvisories(packages, queryBatch) {
-  const results = validatePackages(packages);
+export async function queryReleaseAdvisories(packages, queryBatch, includePrereleases = false) {
+  const results = validatePackages(packages, includePrereleases);
   if (typeof queryBatch !== "function") {
     throw new MonitorError("Release advisory query transport is unavailable.");
   }

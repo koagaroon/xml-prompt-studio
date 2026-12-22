@@ -7,8 +7,8 @@ function sleep(milliseconds) {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, milliseconds));
 }
 
-/** @param {typeof fetch} fetchMetadata @param {(milliseconds: number) => Promise<void>} delay */
-export function createJsonRequester(fetchMetadata = fetch, delay = sleep) {
+/** @param {typeof fetch} fetchMetadata @param {(milliseconds: number) => Promise<void>} delay @param {(text:string)=>unknown} parse */
+export function createJsonRequester(fetchMetadata = fetch, delay = sleep, parse = JSON.parse) {
   /** @type {Map<string, Promise<unknown>>} */
   const responseCache = new Map();
 
@@ -43,7 +43,7 @@ export function createJsonRequester(fetchMetadata = fetch, delay = sleep) {
             }
             const text = await readBoundedResponse(response, maxBytes);
             try {
-              return JSON.parse(text);
+              return parse(text);
             } catch {
               throw new MonitorError("Remote metadata was not valid JSON.");
             }
