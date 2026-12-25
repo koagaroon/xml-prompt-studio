@@ -25,6 +25,19 @@ function canRestoreFocusTo(element: HTMLElement | null): element is HTMLElement 
   return element.tabIndex >= 0 && !element.matches(":disabled");
 }
 
+function renderNoticeBlocks(text: string) {
+  // A single multi-megabyte text node stalls keyboard input with WebView2 accessibility enabled.
+  const blocks = [];
+  let start = 0;
+  while (start < text.length) {
+    const lineEnd = text.indexOf("\n", start + 16_384);
+    const end = lineEnd === -1 ? text.length : lineEnd + 1;
+    blocks.push(<span key={start}>{text.slice(start, end)}</span>);
+    start = end;
+  }
+  return blocks;
+}
+
 // Shared modal surface for destructive confirmations and offline license text.
 // Marks the background shell inert, wraps Tab inside active controls, handles
 // Escape and full left-button press+release outside clicks, resets safe initial
@@ -153,7 +166,7 @@ export function ModalDialog({
         {noticesOpen &&
           (noticesText !== null ? (
             <pre className="license-text" role="region" aria-label="License texts" tabIndex={0}>
-              {noticesText}
+              {renderNoticeBlocks(noticesText)}
             </pre>
           ) : noticesError ? (
             <p role="alert">The bundled license texts could not be loaded. Please try again.</p>

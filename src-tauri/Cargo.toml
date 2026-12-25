@@ -11,7 +11,7 @@ license = "MIT"
 repository = "https://github.com/koagaroon/xml-prompt-studio"
 edition = "2021"
 # Match the reviewed build compiler; no separate older-compiler support is promised.
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 
 [lib]
 name = "xml_prompt_studio_lib"

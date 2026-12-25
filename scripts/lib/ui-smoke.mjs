@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 /** @typedef {import("playwright-core").Page} Page */
 
@@ -11,10 +12,24 @@ export async function checkEditor(page) {
   const close = dialog.getByRole("button", { name: "Close", exact: true });
   const text = dialog.getByRole("region", { name: "License texts" });
   await text.waitFor();
+  const notices = readFileSync(
+    new URL("../../dist/third-party-notices.txt", import.meta.url),
+    "utf8"
+  );
+  assert.ok((await text.textContent()) === notices, "License viewer must contain the full notice.");
   assert.match(await text.innerText(), /MIT License/iu);
   await close.and(page.locator(":focus")).waitFor();
   await page.keyboard.press("Tab");
   await text.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("End");
+  await page.waitForFunction(() => {
+    const region = globalThis.document.activeElement;
+    return (
+      region &&
+      region.scrollTop > 0 &&
+      region.scrollTop + region.clientHeight >= region.scrollHeight - 1
+    );
+  });
   await page.keyboard.press("Shift+Tab");
   await close.and(page.locator(":focus")).waitFor();
   await page.keyboard.press("Escape");
