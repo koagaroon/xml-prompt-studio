@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "allFeatures": true,
   "tauriBuildFeatures": ["tauri/custom-protocol"],
-  "inputFingerprint": "307e1c91a1507ff722fa65b09f8a9ed02ab17e955c624f2245499e01c1f3eb0c",
+  "inputFingerprint": "da4e84b55462c3e21d958cbe206f83f1e042ac84ab01b17e0b47c9964b2c921c",
   "packages": [
     {
       "name": "adler2",
@@ -5317,90 +5317,90 @@
     }
   ],
   "toolchain": {
-    "version": "1.100.1",
-    "commit": "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
-    "source": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library",
-    "original": "sources/rust-1.100.1-COPYRIGHT-library.html.txt",
-    "originalSha256": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+    "version": "1.101.0",
+    "commit": "4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25",
+    "source": "https://github.com/rust-lang/rust/tree/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library",
+    "original": "sources/rust-1.101.0-COPYRIGHT-library.html.txt",
+    "originalSha256": "6ff267b906703be75054cd9148037ad347f3afa78f189108e60bd9933a0e3766",
     "derivation": "The full COPYRIGHT-library.html from the pinned Rust distribution is retained under sources. Its complete HTML text data, with character references decoded and no text omitted or shortened, is included in the plain-text viewer. All accompanying distribution license texts are retained. Line endings are normalized to LF.",
     "texts": [
       {
-        "file": "texts/72d71488bca6c75ea54295f777aab3056c13ec9cbcd1d296b80e8a17e131589f.txt",
-        "sha256": "72d71488bca6c75ea54295f777aab3056c13ec9cbcd1d296b80e8a17e131589f",
+        "file": "texts/d8d7e92afbd505334da6957e500b91683dbdf7c8fe158e9f3d32b48b0b4549d7.txt",
+        "sha256": "d8d7e92afbd505334da6957e500b91683dbdf7c8fe158e9f3d32b48b0b4549d7",
         "original": "COPYRIGHT-library.html",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt",
         "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
         "original": "licenses/Apache-2.0.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df.txt",
         "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
         "original": "licenses/BSD-2-Clause.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2.txt",
         "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
         "original": "licenses/CC-BY-SA-4.0.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54.txt",
         "sha256": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
         "original": "licenses/GCC-exception-3.1.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af.txt",
         "sha256": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
         "original": "licenses/GPL-2.0-only.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2.txt",
         "sha256": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
         "original": "licenses/GPL-3.0-or-later.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381.txt",
         "sha256": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
         "original": "licenses/ISC.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e.txt",
         "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
         "original": "licenses/LLVM-exception.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0.txt",
         "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
         "original": "licenses/MIT.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630.txt",
         "sha256": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
         "original": "licenses/NCSA.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd.txt",
         "sha256": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
         "original": "licenses/OFL-1.1.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       },
       {
         "file": "texts/f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443.txt",
         "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
         "original": "licenses/Unicode-3.0.txt",
-        "source": "https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-pc-windows-msvc.tar.xz"
+        "source": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.xz"
       }
     ]
   }
