@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { renderBoundedOutput } from "../check-dependency-currency.mjs";
-import { reportExitCode } from "./dependency-currency.mjs";
+import { MonitorError, reportExitCode } from "./dependency-currency.mjs";
 import {
   checkAllAdvisories,
   checkRegistry,
@@ -104,6 +104,29 @@ describe("Dependency Watch full inventory", () => {
     assert.throws(() => inspectCrateVersions([crate], []));
     assert.throws(() => inspectCrateVersions([crate], [{ ...crate, yanked: null }]));
     assert.throws(() => parseCrateIndex("{"));
+  });
+
+  it("identifies the failed package without exposing raw connection details or returning partial results", async () => {
+    const packages = [crate, { ...crate, name: "web-sys" }];
+    for (const { error, message } of [
+      {
+        error: new MonitorError("Response body timed out."),
+        message: "Registry check for web-sys failed. Response body timed out.",
+      },
+      {
+        error: new Error("private URL"),
+        message: "Registry check for web-sys failed. Metadata lookup failed.",
+      },
+    ]) {
+      await assert.rejects(
+        () =>
+          checkRegistry(packages, [], async (name) => {
+            if (name === "web-sys") throw error;
+            return parseCrateIndex(wire);
+          }),
+        { message }
+      );
+    }
   });
 
   it("queries each indirect npm name once and excludes prereleases and direct versions from upgrade counts", async () => {
