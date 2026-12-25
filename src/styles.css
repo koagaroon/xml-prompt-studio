@@ -1202,6 +1202,10 @@ select {
   color: var(--text-primary);
 }
 
+.license-text > span {
+  display: block;
+}
+
 .license-text:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;

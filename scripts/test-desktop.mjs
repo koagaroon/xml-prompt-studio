@@ -134,6 +134,9 @@ try {
   assert.match(policy, /(?:^|;)\s*script-src\s+'self'/u);
   assert.doesNotMatch(policy, /'unsafe-(?:inline|eval)'/u);
   console.log("Passed the packaged WebView2 security policy check.");
+  // The offline page can finish navigation before WebView2 is ready for the first keystroke.
+  await page.bringToFront();
+  await page.waitForLoadState("networkidle");
   const expected = await checkEditor(page);
   if (testClipboard) {
     console.log("Writing and checking synthetic text on the disposable hosted Windows clipboard.");

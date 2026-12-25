@@ -912,6 +912,20 @@ describe("startup, StrictMode, and close-guard lifecycle", () => {
 });
 
 describe("offline license surface", () => {
+  it("keeps every character of large notices and splits only at complete lines", async () => {
+    const text = "a".repeat(16_383) + "📦\n\n" + "  <literal> & text \n".repeat(2300) + "last line";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(text)));
+    const view = createHarness();
+    await view.click(view.byLabel("Third-party licenses"));
+
+    const region = view.byLabel("License texts");
+    expect(region.textContent).toBe(text);
+    expect(region.children.length).toBeGreaterThan(1);
+    for (const block of region.children.slice(0, -1)) {
+      expect(block.textContent.endsWith("\n")).toBe(true);
+    }
+  });
+
   it("opens bundled notice text, preserves literal characters, and caches across reopen", async () => {
     const text = "Copyright holder\nPermission text <literal> & complete";
     const fetchMock = vi
