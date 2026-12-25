@@ -141,14 +141,13 @@ export function inspectCrateVersions(locked, data) {
       typeof row.version !== "string" ||
       typeof row.yanked !== "boolean"
     ) {
-      throw new MonitorError("Invalid sparse registry version for " + locked[0].name);
+      throw new MonitorError("Invalid sparse registry version.");
     }
     if (missing.delete(row.version) && row.yanked) withdrawn.push(row.name + "@" + row.version);
     const v = parseStableSemver(row.version);
     if (!row.yanked && v && (!latest || compareSemver(v, latest) > 0)) latest = v;
   }
-  if (missing.size)
-    throw new MonitorError("Locked version missing from registry for " + locked[0].name);
+  if (missing.size) throw new MonitorError("Locked version missing from registry.");
   return { latest, withdrawn };
 }
 
@@ -195,7 +194,7 @@ export async function checkRegistry(packages, direct, lookup) {
           metadata.latest.length > 128 ||
           !SEMVER_PATTERN.test(metadata.latest)
         ) {
-          throw new MonitorError("Invalid npm latest tag for " + name);
+          throw new MonitorError("Invalid npm latest tag.");
         }
         latest = parseStableSemver(metadata.latest);
       }
@@ -211,7 +210,8 @@ export async function checkRegistry(packages, direct, lookup) {
       return { withdrawn, updates, compared };
     } catch (error) {
       stopped = true;
-      throw error;
+      const detail = error instanceof MonitorError ? error.message : "Metadata lookup failed.";
+      throw new MonitorError(`Registry check for ${name} failed. ${detail}`);
     }
   });
   const updates = checks.flatMap((c) => c.updates);

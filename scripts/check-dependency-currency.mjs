@@ -403,6 +403,8 @@ async function checkLockfiles(packageJson, lockfile, cargoTargets) {
             sparse("https://index.crates.io/" + sparsePath(name), {
               headers: { "User-Agent": userAgent },
               maxBytes: 8 * 1024 * 1024,
+              // Each index entry contains the entire version history, sometimes several MiB.
+              timeoutMs: 60_000,
             })
         ).catch((error) => [
           errorRow("Cargo", "Withdrawals and indirect versions", "incomplete", error),

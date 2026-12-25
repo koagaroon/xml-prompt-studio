@@ -91,6 +91,52 @@ describe("bounded metadata requests", () => {
     assert.equal(requests, 2);
   });
 
+  it("reports a stalled response body after three bounded attempts even with HTTP 200", async () => {
+    const signals = new Set();
+    const request = createJsonRequester(
+      async (_url, init) => {
+        const signal = init?.signal;
+        assert.ok(signal);
+        signals.add(signal);
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode("{"));
+              signal.addEventListener("abort", () => controller.error(signal.reason), {
+                once: true,
+              });
+            },
+          })
+        );
+      },
+      async () => {}
+    );
+    await assert.rejects(
+      () => request("https://example.test/index", { ...options, timeoutMs: 10 }),
+      /response body timed out after 10 ms on attempt 3/u
+    );
+    assert.equal(signals.size, 3);
+  });
+
+  it("keeps timeout policies separate and never reports an earlier response for a later failure", async () => {
+    let calls = 0;
+    const request = createJsonRequester(
+      async () => {
+        calls++;
+        if (calls === 1) return Response.json({ ok: true });
+        if (calls === 2) return new Response("busy", { status: 503 });
+        throw new TypeError("private connection detail");
+      },
+      async () => {}
+    );
+    const url = "https://example.test/index";
+    await request(url, options);
+    await assert.rejects(() => request(url, { ...options, timeoutMs: 60_000 }), {
+      message: "Remote metadata request failed on attempt 3.",
+    });
+    assert.equal(calls, 4);
+  });
+
   it.each(["json", "size", "forbidden"])(
     "does not retry a %s validation failure",
     async (failure) => {
