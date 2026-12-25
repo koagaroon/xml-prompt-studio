@@ -204,26 +204,41 @@ export default function App() {
   );
 
   const deferredValidationIssues = useMemo(() => validateDocument(deferredRoots), [deferredRoots]);
-  const [requestedPage, setRequestedPage] = useState(0);
+  const [requestedPage, setRequestedPage] = useState<number | null>(null);
   const previewBuild = useMemo(() => {
     if (deferredValidationIssues.length > 0) return null;
     try {
-      return buildPreview(deferredRoots, requestedPage);
+      return buildPreview(deferredRoots, requestedPage ?? { nodeId: activeNode.id });
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       return null;
     }
-  }, [deferredRoots, deferredValidationIssues, requestedPage]);
+  }, [deferredRoots, deferredValidationIssues, requestedPage, activeNode.id]);
 
   const previewPending = deferredRoots !== roots;
   const xmlPreview = previewBuild?.xml ?? "";
   const previewFailed = !previewBuild && deferredValidationIssues.length === 0;
+
+  // Forget pages lost to a real shrink, never to a pending or invalid preview.
+  if (
+    !previewPending &&
+    previewBuild &&
+    requestedPage !== null &&
+    requestedPage !== previewBuild.page
+  ) {
+    setRequestedPage(previewBuild.page);
+  }
 
   useEffect(() => {
     if (!previewPending && copyWaitNoticeRef.current) {
       clearMessage();
     }
   }, [previewPending, clearMessage]);
+
+  const revealNode = (nodeId: string) => {
+    setSelectedNodeId(nodeId);
+    setRequestedPage(null);
+  };
 
   const selectNode = (nodeId: string) => {
     if (stripMessage && stripMessage.forNodeId !== null && stripMessage.forNodeId !== nodeId) {
@@ -235,7 +250,7 @@ export default function App() {
     if (presetMessage && presetMessage.forNodeId !== nodeId) {
       setPresetMessage(null);
     }
-    setSelectedNodeId(nodeId);
+    revealNode(nodeId);
   };
 
   const clearFieldMessages = () => {
@@ -346,7 +361,7 @@ export default function App() {
   const resetToBlankDocument = () => {
     const nextRoots = createBlankDocument();
     setRoots(nextRoots);
-    setSelectedNodeId(nextRoots[0].id);
+    revealNode(nextRoots[0].id);
     clearMessage();
     clearFieldMessages();
     presetMemoryRef.current.clear();
@@ -535,7 +550,7 @@ export default function App() {
         children: [...node.children, child],
       }))
     );
-    setSelectedNodeId(child.id);
+    revealNode(child.id);
     clearMessage();
     clearFieldMessages();
   };
@@ -558,7 +573,7 @@ export default function App() {
     } else {
       setRoots((current) => insertAfter(current, activeNode.id, sibling));
     }
-    setSelectedNodeId(sibling.id);
+    revealNode(sibling.id);
     clearMessage();
     clearFieldMessages();
   };
@@ -581,7 +596,7 @@ export default function App() {
     );
     sweepDeletedSubtreeFromMemory(presetMemoryRef.current, targetNode);
     setRoots((current) => deleteNode(current, nodeId));
-    setSelectedNodeId(nextSelected);
+    revealNode(nextSelected);
     clearMessage();
     clearFieldMessages();
   };
@@ -618,6 +633,7 @@ export default function App() {
       return;
     }
     setRoots((current) => moveNode(current, activeNode.id, direction));
+    setRequestedPage(null);
     clearMessage();
   };
 
@@ -884,6 +900,7 @@ export default function App() {
           page={previewBuild?.page ?? 0}
           pageCount={previewBuild?.pageCount ?? 0}
           onPageChange={setRequestedPage}
+          followSelection={requestedPage === null}
           activeNodeId={activeNode.id}
           previewPending={previewPending}
           copyToken={copyToken}

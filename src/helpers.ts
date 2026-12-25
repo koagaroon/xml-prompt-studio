@@ -481,6 +481,24 @@ const GRAPHEME_SEGMENTER =
     : null;
 const FALLBACK_FIRST_CLUSTER = /^\P{White_Space}\p{Mark}*/u;
 
+// Very long text nodes stall WebView2 accessibility. Keep inline boundaries
+// between user-visible characters, even for joined emoji and combining marks.
+export function splitLongPreviewText(text: string): string | string[] {
+  const chunkSize = 16_384;
+  if (text.length <= chunkSize || !GRAPHEME_SEGMENTER) return text;
+
+  const segments = GRAPHEME_SEGMENTER.segment(text);
+  const chunks: string[] = [];
+  let start = 0;
+  while (start < text.length) {
+    const last = segments.containing(start + chunkSize - 1);
+    const end = last ? last.index + last.segment.length : text.length;
+    chunks.push(text.slice(start, end));
+    start = end;
+  }
+  return chunks;
+}
+
 // Splits leading indentation plus the first extended grapheme cluster from
 // the rest of a preview line. Rendering `lead` with `white-space: pre`
 // prevents Chromium from breaking between the indent spaces and an overlong

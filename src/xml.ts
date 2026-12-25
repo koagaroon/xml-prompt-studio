@@ -22,7 +22,9 @@ export const PREVIEW_PAGE_SIZE = 1000;
 
 // Build the full copy payload and the visible page from the same rows. Keep
 // only one page of row objects, even for input consisting mostly of newlines.
-export function buildPreview(roots: XmlNode[], requestedPage = 0) {
+export function buildPreview(roots: XmlNode[], target: number | { nodeId: string } = 0) {
+  // For a selected element, keep rolling the one-page buffer until its opening row.
+  let requestedPage = typeof target === "number" ? target : Infinity;
   const chunks: string[] = [];
   const text: string[] = [];
   const lines: PreviewLine[] = [];
@@ -31,6 +33,9 @@ export function buildPreview(roots: XmlNode[], requestedPage = 0) {
       chunks.push(text.join("\n"));
       text.length = 0;
       if (chunks.length <= requestedPage) lines.length = 0;
+    }
+    if (line.primary && typeof target !== "number" && line.nodeId === target.nodeId) {
+      requestedPage = chunks.length;
     }
     if (chunks.length <= requestedPage) lines.push(line);
     text.push(line.text);

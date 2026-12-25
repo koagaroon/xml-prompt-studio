@@ -8,6 +8,22 @@ function node(tagName: string, overrides: Partial<XmlNode> = {}): XmlNode {
 }
 
 describe("buildPreview — forest rendering", () => {
+  it("follows a child's opening row across a page boundary without changing the XML", () => {
+    const child = node("child", { textContent: "tail\n".repeat(PREVIEW_PAGE_SIZE) });
+    for (const offset of [0, 1]) {
+      const roots = [
+        node("root", {
+          textContent: "\n".repeat(PREVIEW_PAGE_SIZE - 3 + offset),
+          children: [child],
+        }),
+      ];
+      const selected = buildPreview(roots, { nodeId: child.id });
+      expect(selected.page).toBe(offset);
+      expect(selected.lines[offset === 0 ? PREVIEW_PAGE_SIZE - 1 : 0].text).toBe("  <child>");
+      expect(selected.xml).toBe(buildPreview(roots).xml);
+    }
+  });
+
   it("preserves a 150,000-line nested payload without expanding rows into function arguments", () => {
     const textContent = "test\n".repeat(149_999) + "test";
     const roots = [node("root", { children: [node("body", { textContent })] })];
