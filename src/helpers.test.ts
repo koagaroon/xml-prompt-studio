@@ -20,6 +20,7 @@ import {
   nextAvailableSuffix,
   nextSelectionAfterDelete,
   salvagePresetChips,
+  splitLongPreviewText,
   splitPreviewLineLead,
   truncate,
   utf8ByteLength,
@@ -536,6 +537,17 @@ describe("createElementOutline and cx", () => {
 
   it("joins truthy class names and omits falsy entries", () => {
     expect(cx("row", false, null, undefined, "", "is-active")).toBe("row is-active");
+  });
+});
+
+describe("splitLongPreviewText", () => {
+  it("only splits oversized text and preserves complete characters at each cut", () => {
+    const prefix = "x".repeat(16_383);
+    expect(splitLongPreviewText(prefix + "a")).toBe(prefix + "a");
+    expect(splitLongPreviewText(prefix + "ab")).toEqual([prefix + "a", "b"]);
+    const first = prefix + "👩🏽‍💻";
+    const second = prefix + "e\u0301";
+    expect(splitLongPreviewText(first + second + "尾")).toEqual([first, second, "尾"]);
   });
 });
 

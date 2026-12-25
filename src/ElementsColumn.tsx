@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { cx } from "./helpers";
 import type { NodeOutlineItem } from "./types";
 
@@ -17,6 +18,12 @@ export function ElementsColumn({
   issueNodeIds,
   onSelectNode,
 }: ElementsColumnProps) {
+  const selectedLabel = useRef<HTMLSpanElement>(null);
+  const selectedIndex = items.findIndex((item) => item.id === activeNodeId);
+  useEffect(() => {
+    selectedLabel.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeNodeId, selectedIndex]);
+
   return (
     <section className="column elements">
       <h2 className="column-title">Elements</h2>
@@ -38,7 +45,9 @@ export function ElementsColumn({
               tabIndex={-1}
               onClick={() => onSelectNode(item.id)}
             >
-              <span className="element-label">{item.label}</span>
+              <span ref={isActive ? selectedLabel : null} className="element-label">
+                {item.label}
+              </span>
             </button>
           );
         })}

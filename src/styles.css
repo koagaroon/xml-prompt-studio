@@ -568,6 +568,7 @@ select {
 
 .element-label {
   min-width: 0;
+  scroll-margin-block: 0.55rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -969,6 +970,7 @@ select {
   position: relative;
   flex: 1;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--bg-preview);
   border-radius: 12px;
@@ -986,9 +988,21 @@ select {
 
 .preview-pages {
   display: grid;
+  flex: none;
+  align-items: center;
   padding: 0.5rem 1rem;
   gap: 0.25rem;
   font-size: 0.875rem;
+}
+
+.preview-pages input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.preview-pages + .preview-scroll {
+  padding-top: 0.5rem;
 }
 
 .preview-scroll {
@@ -1131,6 +1145,13 @@ select {
       "elements input" minmax(0, 1fr)
       "preview preview" minmax(160px, 0.75fr)
       / minmax(180px, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+@media (560px < width <= 920px) {
+  .preview-pages {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
   }
 }
 

@@ -292,6 +292,8 @@ class TestElement {
     return this.isConnected ? [{ width: 100, height: 24 }] : [];
   }
 
+  scrollIntoView = vi.fn();
+
   getAttributeNames(): string[] {
     return [];
   }

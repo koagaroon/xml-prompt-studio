@@ -1,4 +1,5 @@
-import { cx, splitPreviewLineLead } from "./helpers";
+import { useEffect, useRef } from "react";
+import { cx, splitLongPreviewText, splitPreviewLineLead } from "./helpers";
 import type { PreviewLine } from "./types";
 
 type PreviewColumnProps = {
@@ -8,10 +9,18 @@ type PreviewColumnProps = {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
+  followSelection: boolean;
   activeNodeId: string;
   previewPending: boolean;
   copyToken: number;
 };
+
+function renderText(text: string) {
+  const chunks = splitLongPreviewText(text);
+  return typeof chunks === "string"
+    ? chunks
+    : chunks.map((chunk, index) => <span key={index}>{chunk}</span>);
+}
 
 export function PreviewColumn({
   xmlPreview,
@@ -20,10 +29,23 @@ export function PreviewColumn({
   page,
   pageCount,
   onPageChange,
+  followSelection,
   activeNodeId,
   previewPending,
   copyToken,
 }: PreviewColumnProps) {
+  const selectedRow = useRef<HTMLDivElement>(null);
+  const selectedIndex = previewLines.findIndex(
+    (line) => line.primary && line.nodeId === activeNodeId
+  );
+  useEffect(() => {
+    const row = selectedRow.current;
+    if (followSelection && row) {
+      const tallerThanView = row.parentElement && row.clientHeight > row.parentElement.clientHeight;
+      row.scrollIntoView({ block: tallerThanView ? "start" : "nearest", inline: "nearest" });
+    }
+  }, [followSelection, activeNodeId, selectedIndex, page]);
+
   return (
     <section className="column preview">
       <h2 className="column-title">Preview</h2>
@@ -41,7 +63,7 @@ export function PreviewColumn({
             />
           </label>
         )}
-        <div className="preview-scroll" key={page}>
+        <div className="preview-scroll" key={`page-${page}`}>
           {xmlPreview ? (
             previewLines.map((line) => {
               const isActive = line.kind !== "separator" && line.nodeId === activeNodeId;
@@ -49,6 +71,7 @@ export function PreviewColumn({
               return (
                 <div
                   key={`${line.nodeId}-${line.kind}`}
+                  ref={isActive && line.primary ? selectedRow : null}
                   className={cx("preview-line", isActive && "is-active")}
                 >
                   <span className="preview-indicator" aria-hidden="true">
@@ -57,11 +80,11 @@ export function PreviewColumn({
                   <span>
                     {split ? (
                       <>
-                        <span className="preview-lead">{split.lead}</span>
-                        {split.rest}
+                        <span className="preview-lead">{renderText(split.lead)}</span>
+                        {renderText(split.rest)}
                       </>
                     ) : (
-                      line.text
+                      renderText(line.text)
                     )}
                   </span>
                 </div>
@@ -80,7 +103,9 @@ export function PreviewColumn({
             Preview updating...
           </div>
         )}
-        {copyToken > 0 && <div key={copyToken} className="bloom-overlay" aria-hidden="true" />}
+        {copyToken > 0 && (
+          <div key={`copy-${copyToken}`} className="bloom-overlay" aria-hidden="true" />
+        )}
       </div>
     </section>
   );
