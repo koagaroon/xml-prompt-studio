@@ -1,40 +1,60 @@
 name: Clean up merged pull request caches
 
 on:
-  pull_request_target:
+  push:
     branches: [master]
-    types: [closed]
 
 permissions: {}
 
 concurrency:
-  group: merged-pr-cache-${{ github.event.pull_request.number }}
+  group: merged-pr-cache-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   cleanup:
-    if: github.event.pull_request.merged == true
+    if: github.event.deleted == false
     runs-on: windows-2025
     timeout-minutes: 10
     permissions:
       actions: write
+      pull-requests: read
     steps:
       # This job also handles forks. Never check out, restore or execute pull request content here.
       - name: Remove only the merged pull request's caches
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           Set-StrictMode -Version Latest
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          if ($env:PR_NUMBER -cnotmatch '\A[1-9][0-9]*\z' -or $env:HEAD_SHA -cnotmatch '\A[0-9a-f]{40}\z') {
+          if ($env:GITHUB_SHA -cnotmatch '\A[0-9a-f]{40}\z') { throw 'Invalid push commit.' }
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+
+          # The push can arrive before GitHub finishes recording the merge.
+          for ($attempt = 0; ; $attempt++) {
+            $pages = gh api --paginate --slurp "$repo/commits/$env:GITHUB_SHA/pulls?per_page=100" | ConvertFrom-Json -NoEnumerate
+            if ($pages -isnot [array] -or !$pages.Count) { throw 'Missing pull request inventory.' }
+            $merged = @(
+              foreach ($page in $pages) {
+                if ($page -isnot [array]) { throw 'Invalid pull request inventory.' }
+                foreach ($pr in $page) {
+                  if ($pr.state -ceq 'closed' -and $pr.merged_at -and $pr.merge_commit_sha -ceq $env:GITHUB_SHA -and
+                      $pr.base.ref -ceq 'master' -and $pr.base.repo.full_name -ceq $env:GITHUB_REPOSITORY) { $pr }
+                }
+              }
+            )
+            if ($merged.Count) { break }
+            if ($attempt -ge 3) { Write-Host 'No matching merge for this push. Caches unchanged.'; return }
+            Start-Sleep -Seconds 5
+          }
+          if ($merged.Count -ne 1 -or $merged[0].number -isnot [long] -or $merged[0].number -le 0 -or
+              $merged[0].head.sha -cnotmatch '\A[0-9a-f]{40}\z') {
             throw 'Invalid pull request identity.'
           }
-          $api = "repos/$env:GITHUB_REPOSITORY/actions"
-          $ref = "refs/pull/$env:PR_NUMBER/merge"
+          $api = "$repo/actions"
+          $ref = "refs/pull/$($merged[0].number)/merge"
+          $headSha = $merged[0].head.sha
 
           function Get-CacheIds {
             $filter = [uri]::EscapeDataString($ref)
@@ -53,7 +73,7 @@ jobs:
 
           # Let builds finish saving their caches before taking the snapshot.
           for ($attempt = 0; ; $attempt++) {
-            $pages = gh api --paginate --slurp "$api/runs?event=pull_request&head_sha=$env:HEAD_SHA&per_page=100" | ConvertFrom-Json -NoEnumerate
+            $pages = gh api --paginate --slurp "$api/runs?event=pull_request&head_sha=$headSha&per_page=100" | ConvertFrom-Json -NoEnumerate
             if ($pages -isnot [array] -or !$pages.Count) { throw 'Missing workflow inventory.' }
             $busy = $false
             foreach ($page in $pages) {
