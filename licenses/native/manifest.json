@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "allFeatures": true,
   "tauriBuildFeatures": ["tauri/custom-protocol"],
-  "inputFingerprint": "da4e84b55462c3e21d958cbe206f83f1e042ac84ab01b17e0b47c9964b2c921c",
+  "inputFingerprint": "91a996444bd95078e2a2c6a303b3959b9b1757d0547d177e7d7cf1ad8a5cded9",
   "packages": [
     {
       "name": "adler2",
