@@ -59,6 +59,9 @@ jobs:
       - name: Run frontend tests
         run: npm run test:js
 
+      - name: Test merged pull request cache cleanup offline
+        run: pwsh -NoProfile -File ./scripts/test-merged-pr-cache.ps1
+
       - name: Build the production frontend
         run: npm run build
 

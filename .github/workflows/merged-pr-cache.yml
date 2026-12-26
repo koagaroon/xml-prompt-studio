@@ -1,0 +1,73 @@
+name: Clean up merged pull request caches
+
+on:
+  pull_request_target:
+    branches: [master]
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: merged-pr-cache-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.merged == true
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      # This job also handles forks. Never check out, restore or execute pull request content here.
+      - name: Remove only the merged pull request's caches
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:PR_NUMBER -cnotmatch '\A[1-9][0-9]*\z' -or $env:HEAD_SHA -cnotmatch '\A[0-9a-f]{40}\z') {
+            throw 'Invalid pull request identity.'
+          }
+          $api = "repos/$env:GITHUB_REPOSITORY/actions"
+          $ref = "refs/pull/$env:PR_NUMBER/merge"
+
+          function Get-CacheIds {
+            $filter = [uri]::EscapeDataString($ref)
+            $pages = gh api --paginate --slurp "$api/caches?per_page=100&ref=$filter" | ConvertFrom-Json -NoEnumerate
+            if ($pages -isnot [array] -or !$pages.Count) { throw 'Missing cache inventory.' }
+            foreach ($page in $pages) {
+              if ($page.actions_caches -isnot [array]) { throw 'Invalid cache inventory.' }
+              foreach ($cache in $page.actions_caches) {
+                if ($cache.ref -cne $ref -or $cache.id -isnot [long] -or $cache.id -le 0) {
+                  throw 'Unexpected cache identity. Nothing will be removed.'
+                }
+                $cache.id
+              }
+            }
+          }
+
+          # Let builds finish saving their caches before taking the snapshot.
+          for ($attempt = 0; ; $attempt++) {
+            $pages = gh api --paginate --slurp "$api/runs?event=pull_request&head_sha=$env:HEAD_SHA&per_page=100" | ConvertFrom-Json -NoEnumerate
+            if ($pages -isnot [array] -or !$pages.Count) { throw 'Missing workflow inventory.' }
+            $busy = $false
+            foreach ($page in $pages) {
+              if ($page.workflow_runs -isnot [array]) { throw 'Invalid workflow inventory.' }
+              if ($page.workflow_runs | Where-Object status -ne 'completed') { $busy = $true }
+            }
+            if (!$busy) { break }
+            if ($attempt -ge 18) { throw 'Builds still active. Retry cleanup after they finish.' }
+            Start-Sleep -Seconds 15
+          }
+
+          $ids = @(Get-CacheIds | Sort-Object -Unique)
+          foreach ($id in $ids) {
+            gh api --method DELETE --silent "$api/caches/$id"
+          }
+          if (@(Get-CacheIds).Count) { throw "Caches remain for $ref. Retry cleanup." }
+          Write-Host "Verified $ref is empty. Removed $($ids.Count) cache(s)."
