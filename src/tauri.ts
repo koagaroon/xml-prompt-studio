@@ -11,7 +11,13 @@ import {
   utf8ByteLength,
 } from "./helpers";
 
-function isTauriEnvironment(): boolean {
+export type LicenseTarget = "github" | "offline";
+
+export function openLicense(target: LicenseTarget): Promise<void> {
+  return invoke("open_license", { target });
+}
+
+export function isTauriEnvironment(): boolean {
   return typeof window !== "undefined" && isTauri();
 }
 

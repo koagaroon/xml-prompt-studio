@@ -59,6 +59,8 @@ function depsEqual(
 const tauriMocks = vi.hoisted(() => ({
   confirmMainWindowClose: vi.fn(),
   copyXmlToClipboard: vi.fn(),
+  isTauriEnvironment: vi.fn(),
+  openLicense: vi.fn(),
   registerMainWindowCloseGuard: vi.fn<(onClose: () => void) => () => void>(() => () => {}),
   requestMainWindowShowAfterFirstPaint: vi.fn(),
   setMainWindowUnsavedWork: vi.fn(),
@@ -840,6 +842,8 @@ beforeEach(() => {
   runtime.deferring = false;
   tauriMocks.confirmMainWindowClose.mockReset().mockResolvedValue(undefined);
   tauriMocks.copyXmlToClipboard.mockReset().mockResolvedValue(undefined);
+  tauriMocks.isTauriEnvironment.mockReset().mockReturnValue(true);
+  tauriMocks.openLicense.mockReset().mockResolvedValue(undefined);
   tauriMocks.registerMainWindowCloseGuard.mockReset().mockImplementation(() => () => {});
   tauriMocks.requestMainWindowShowAfterFirstPaint.mockReset();
   tauriMocks.setMainWindowUnsavedWork.mockReset();
@@ -913,72 +917,59 @@ describe("startup, StrictMode, and close-guard lifecycle", () => {
   });
 });
 
-describe("offline license surface", () => {
-  it("keeps every character of large notices and splits only at complete lines", async () => {
-    const text = "a".repeat(16_383) + "📦\n\n" + "  <literal> & text \n".repeat(2300) + "last line";
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(text)));
+describe("license links", () => {
+  it("waits for a choice and sends only that destination without fetching notices", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const view = createHarness();
     await view.click(view.byLabel("Third-party licenses"));
-
-    const region = view.byLabel("License texts");
-    expect(region.textContent).toBe(text);
-    expect(region.children.length).toBeGreaterThan(1);
-    for (const block of region.children.slice(0, -1)) {
-      expect(block.textContent.endsWith("\n")).toBe(true);
-    }
+    expect(tauriMocks.openLicense).not.toHaveBeenCalled();
+    expect(view.byClass("license-link")).toHaveLength(2);
+    await view.activateViaKeyboard(view.button("View on GitHub"));
+    expect(tauriMocks.openLicense).toHaveBeenCalledExactlyOnceWith("github");
+    expect(view.doc.activeElement).toBe(view.button("View on GitHub"));
+    await view.click(view.button("Open offline copy"));
+    expect(tauriMocks.openLicense.mock.calls).toEqual([["github"], ["offline"]]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("opens bundled notice text, preserves literal characters, and caches across reopen", async () => {
-    const text = "Copyright holder\nPermission text <literal> & complete";
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(text, { headers: { "content-type": "text/plain" } }));
-    vi.stubGlobal("fetch", fetchMock);
-
+  it.each([
+    ["View on GitHub", "browser"],
+    ["Open offline copy", "text file"],
+  ])("reports a failed %s action and permits a keyboard retry", async (label, message) => {
+    tauriMocks.openLicense.mockRejectedValueOnce(new Error("private details"));
     const view = createHarness();
     await view.click(view.byLabel("Third-party licenses"));
-
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith("./third-party-notices.txt");
-    expect(view.byLabel("License texts").textContent).toBe(text);
-
-    await view.click(view.button("Close"));
-    expect(view.nodes.some((el) => el.props.role === "dialog")).toBe(false);
-
-    await view.click(view.byLabel("Third-party licenses"));
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(view.byLabel("License texts").textContent).toBe(text);
-  });
-
-  it("rejects HTTP 404, empty bodies, and HTML fallback responses, then recovers on Retry", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response("missing", { status: 404 }))
-      .mockResolvedValueOnce(new Response("   \n  ", { status: 200 }))
-      .mockResolvedValueOnce(
-        new Response("<!doctype html><title>SPA</title>", {
-          status: 200,
-          headers: { "content-type": "text/html; charset=utf-8" },
-        })
-      )
-      .mockResolvedValueOnce(new Response("Verified offline license text"));
-    vi.stubGlobal("fetch", fetchMock);
-
-    const view = createHarness();
-    await view.click(view.byLabel("Third-party licenses"));
-    expect(view.nodes.some((el) => el.props.role === "alert")).toBe(true);
-
-    // Retry #1 -> whitespace body rejected
-    await view.click(view.button("Retry"));
-    expect(view.nodes.some((el) => el.props.role === "alert")).toBe(true);
-
-    // Retry #2 -> text/html SPA fallback rejected
-    await view.click(view.button("Retry"));
-    expect(view.nodes.some((el) => el.props.role === "alert")).toBe(true);
-
-    // Retry #3 -> valid plain text succeeds
-    await view.click(view.button("Retry"));
-    expect(view.byLabel("License texts").textContent).toBe("Verified offline license text");
+    await view.activateViaKeyboard(view.button(label));
+    const alert = view.nodes.find((el) => el.props.role === "alert");
+    expect(alert?.textContent).toContain(message);
+    expect(alert?.textContent).not.toContain("private details");
+    expect(view.doc.activeElement).toBe(view.button(label));
+    await view.activateViaKeyboard(view.button(label));
+    expect(tauriMocks.openLicense).toHaveBeenCalledTimes(2);
     expect(view.nodes.some((el) => el.props.role === "alert")).toBe(false);
+  });
+
+  it("ignores repeated opens and never puts a late error in a new dialog", async () => {
+    let fail!: () => void;
+    tauriMocks.openLicense.mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          fail = () => reject(new Error("late failure"));
+        })
+    );
+    const view = createHarness();
+    await view.click(view.byLabel("Third-party licenses"));
+    await view.click(view.button("Open offline copy"));
+    await view.click(view.button("Open offline copy"));
+    expect(tauriMocks.openLicense).toHaveBeenCalledOnce();
+    await view.click(view.button("Close"));
+    await view.click(view.byLabel("Third-party licenses"));
+    fail();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(view.nodes.some((el) => el.props.role === "alert")).toBe(false);
+    await view.click(view.button("View on GitHub"));
+    expect(tauriMocks.openLicense).toHaveBeenLastCalledWith("github");
   });
 });
 
@@ -1030,7 +1021,6 @@ describe("ModalDialog focus management, backdrop gestures, and modal replacement
     expect(view.doc.activeElement).toBe(textArea);
 
     // Keyboard activation of Licenses -> Escape restores focus to the Licenses button itself!
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Offline notices")));
     const licensesBtn = view.byLabel("Third-party licenses");
     await view.activateViaKeyboard(licensesBtn);
     expect(view.doc.activeElement).toBe(view.button("Close"));
@@ -1044,22 +1034,8 @@ describe("ModalDialog focus management, backdrop gestures, and modal replacement
     expect(view.doc.activeElement.id).toBe("tag-name-input");
   });
 
-  it("closes only on full left-button backdrop clicks and never slams Licenses shut on keyboard Retry", async () => {
-    let resolveSecondTry!: (res: Response) => void;
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response("err", { status: 500 }))
-      .mockImplementationOnce(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveSecondTry = resolve;
-          })
-      );
-    vi.stubGlobal("fetch", fetchMock);
-
+  it("closes only on full left-button backdrop clicks", async () => {
     const view = createHarness();
-
-    // 1. Open New Blank and dismiss it via a real backdrop click.
     await view.click(view.button("New Blank"));
     const overlay = view.byClass("modal-overlay")[0]!;
     const dialog = view.byClass("confirm-dialog")[0]!;
@@ -1074,20 +1050,11 @@ describe("ModalDialog focus management, backdrop gestures, and modal replacement
     await view.click(overlay, 0);
     expect(view.nodes.some((el) => el.props.role === "dialog")).toBe(false);
 
-    // 2. Open Licenses (fails -> Retry shown) and activate Retry via keyboard (no mouse events!).
     await view.click(view.byLabel("Third-party licenses"));
-    const retryBtn = view.button("Retry");
-    await view.activateViaKeyboard(retryBtn);
-
-    // Regression pin: modal MUST stay open in loading state and move focus to Close when Retry unmounts!
+    await view.activateViaKeyboard(view.button("Open offline copy"));
     expect(view.nodes.some((el) => el.props.role === "dialog")).toBe(true);
-    expect(view.doc.activeElement).toBe(view.button("Close"));
-
-    resolveSecondTry(new Response("Recovered license text"));
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    expect(view.byLabel("License texts").textContent).toBe("Recovered license text");
+    await view.click(view.byClass("modal-overlay")[0]!);
+    expect(view.nodes.some((el) => el.props.role === "dialog")).toBe(false);
   });
 
   it("resets focus safely to Cancel when OS CloseRequested replaces an open modal", async () => {
@@ -1283,7 +1250,6 @@ describe("IME composition preedit safety and preset chip workflows", () => {
 
     // Editing "feedback" -> "temp" and clicking Reset / New Blank / Delete / Licenses -> Cancel/Close
     // MUST NOT commit "temp" to storage or lose focus on the active chip editor!
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Notice body")));
     await view.click(chipButtons()[0]!);
     const renameInput = view.byLabel("Rename preset feedback");
     view.type(renameInput, "temp");

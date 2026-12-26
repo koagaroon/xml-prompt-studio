@@ -54,9 +54,8 @@ function fixture(labels: string[]) {
 
 describe.each([
   { state: "confirmation", labels: ["Cancel", "Confirm"] },
-  { state: "loading notices", labels: ["Close"] },
-  { state: "loaded notices", labels: ["License texts", "Close"] },
-  { state: "failed notices", labels: ["Retry", "Close"] },
+  { state: "single control", labels: ["Close"] },
+  { state: "license links", labels: ["View on GitHub", "Open offline copy", "Close"] },
 ])("modal tab containment: $state", ({ labels }) => {
   it("wraps Tab from the last control directly to the first", () => {
     const view = fixture(labels);
@@ -79,8 +78,8 @@ describe("modal keyboard boundaries", () => {
   it.each([false, true])(
     "leaves movement inside the dialog to the browser (reverse: %s)",
     (reverse) => {
-      const view = fixture(["License texts", "Close"]);
-      const active = view.controls[reverse ? 1 : 0];
+      const view = fixture(["View on GitHub", "Open offline copy", "Close"]);
+      const active = view.controls[1];
       view.document.activeElement = active;
       expect(view.tab(reverse).preventDefault).not.toHaveBeenCalled();
       expect(view.document.activeElement).toBe(active);
@@ -88,23 +87,23 @@ describe("modal keyboard boundaries", () => {
     }
   );
 
-  it("uses the new first control when notices finish loading", () => {
+  it("uses the new first control after the dialog contents change", () => {
     const view = fixture(["Close"]);
     const close = view.controls[0];
-    const text = view.makeControl("License texts");
+    const link = view.makeControl("Open offline copy");
     view.document.activeElement = close;
     view.tab();
     expect(view.document.activeElement).toBe(close);
-    view.replaceControls([text, close]);
+    view.replaceControls([link, close]);
     view.tab();
-    expect(view.document.activeElement).toBe(text);
+    expect(view.document.activeElement).toBe(link);
   });
 
   it.each([false, true])(
     "recovers focus outside the current tab order (reverse: %s)",
     (reverse) => {
-      const view = fixture(["Retry", "Close"]);
-      view.document.activeElement = view.makeControl("Removed license text");
+      const view = fixture(["Cancel", "Confirm"]);
+      view.document.activeElement = view.makeControl("Removed link");
       expect(view.tab(reverse).preventDefault).toHaveBeenCalledOnce();
       expect(view.document.activeElement).toBe(view.controls[reverse ? 1 : 0]);
     }

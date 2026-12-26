@@ -88,9 +88,6 @@ export default function App() {
   const [modal, setModal] = useState<ModalState>(null);
   const modalIdRef = useRef(0);
   const modalOpenRef = useRef(false);
-  const [noticesText, setNoticesText] = useState<string | null>(null);
-  const [noticesError, setNoticesError] = useState(false);
-  const noticesLoadingRef = useRef(false);
   const [theme, setTheme] = useState<Theme>(readInitialTheme);
   const [presetChips, setPresetChips] = useState<string[]>(readInitialPresetChips);
 
@@ -323,29 +320,9 @@ export default function App() {
     return registerMainWindowCloseGuard(requestCloseWindow);
   }, [requestCloseWindow]);
 
-  const openNotices = async () => {
+  const openNotices = () => {
     modalOpenRef.current = true;
-    setModal((current) =>
-      current?.kind === "notices" ? current : { kind: "notices", id: ++modalIdRef.current }
-    );
-    if (noticesText !== null || noticesLoadingRef.current) return;
-    noticesLoadingRef.current = true;
-    setNoticesError(false);
-    try {
-      const response = await fetch("./third-party-notices.txt");
-      if (!response.ok) throw new Error("Bundled notices unavailable");
-      const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
-      if (contentType.includes("text/html")) {
-        throw new Error("Bundled notices resolved to HTML fallback");
-      }
-      const text = await response.text();
-      if (!text.trim()) throw new Error("Bundled notices are empty");
-      setNoticesText(text);
-    } catch {
-      setNoticesError(true);
-    } finally {
-      noticesLoadingRef.current = false;
-    }
+    setModal({ kind: "notices", id: ++modalIdRef.current });
   };
 
   const handleConfirm = () => {
@@ -909,14 +886,11 @@ export default function App() {
 
       <ModalDialog
         modal={modal}
-        noticesText={noticesText}
-        noticesError={noticesError}
         ribbonRef={ribbonRef}
         bodyRef={bodyRef}
         fallbackFocusId={TAG_NAME_INPUT_ID}
         onClose={closeModal}
         onConfirm={handleConfirm}
-        onRetryNotices={openNotices}
       />
     </div>
   );

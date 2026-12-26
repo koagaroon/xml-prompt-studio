@@ -1,18 +1,15 @@
-import { useEffect, useRef, type RefObject } from "react";
-import { cx } from "./helpers";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { isTauriEnvironment, openLicense, type LicenseTarget } from "./tauri";
 import { containModalTab } from "./modal-focus";
 import type { ModalState } from "./types";
 
 type ModalDialogProps = {
   modal: ModalState;
-  noticesText: string | null;
-  noticesError: boolean;
   ribbonRef: RefObject<HTMLElement | null>;
   bodyRef: RefObject<HTMLElement | null>;
   fallbackFocusId: string;
   onClose: () => void;
   onConfirm: () => void;
-  onRetryNotices: () => void;
 };
 
 function canRestoreFocusTo(element: HTMLElement | null): element is HTMLElement {
@@ -25,33 +22,92 @@ function canRestoreFocusTo(element: HTMLElement | null): element is HTMLElement 
   return element.tabIndex >= 0 && !element.matches(":disabled");
 }
 
-function renderNoticeBlocks(text: string) {
-  // A single multi-megabyte text node stalls keyboard input with WebView2 accessibility enabled.
-  const blocks = [];
-  let start = 0;
-  while (start < text.length) {
-    const lineEnd = text.indexOf("\n", start + 16_384);
-    const end = lineEnd === -1 ? text.length : lineEnd + 1;
-    blocks.push(<span key={start}>{text.slice(start, end)}</span>);
-    start = end;
+function LicenseLinks() {
+  const desktop = isTauriEnvironment();
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function open(target: LicenseTarget) {
+    if (opening) return;
+    setOpening(true);
+    setError(null);
+    try {
+      await openLicense(target);
+    } catch {
+      setError(
+        target === "github"
+          ? "Couldn’t open the browser. Try again or use the offline copy."
+          : "Couldn’t save or open the text file. Try again or view the notices on GitHub."
+      );
+    } finally {
+      setOpening(false);
+    }
   }
-  return blocks;
+
+  const links = [
+    {
+      target: "github",
+      label: "View on GitHub",
+      description: desktop
+        ? "Open the license overview in your browser."
+        : "Read the license overview in a new tab.",
+      href: "https://github.com/koagaroon/xml-prompt-studio/blob/master/THIRD-PARTY-NOTICES.md",
+    },
+    {
+      target: "offline",
+      label: "Open offline copy",
+      description: desktop
+        ? "Save the full notices in the app cache and open the .txt file in your default text editor."
+        : "Read the full bundled text in a new tab.",
+      href: "./third-party-notices.txt",
+    },
+  ] as const;
+
+  return (
+    <div className="license-links">
+      {links.map(({ target, label, description, href }) => (
+        <div key={target}>
+          {desktop ? (
+            <button
+              type="button"
+              role="link"
+              className="license-link"
+              aria-describedby={target + "-description"}
+              aria-disabled={opening}
+              onClick={() => void open(target)}
+            >
+              {label}
+            </button>
+          ) : (
+            <a
+              className="license-link"
+              aria-describedby={target + "-description"}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {label}
+            </a>
+          )}
+          <p id={target + "-description"}>{description}</p>
+        </div>
+      ))}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
 }
 
-// Shared modal surface for destructive confirmations and offline license text.
+// Shared modal surface for destructive confirmations and license links.
 // Marks the background shell inert, wraps Tab inside active controls, handles
 // Escape and full left-button press+release outside clicks, resets safe initial
 // focus across modal replacements, and restores focus on close.
 export function ModalDialog({
   modal,
-  noticesText,
-  noticesError,
   ribbonRef,
   bodyRef,
   fallbackFocusId,
   onClose,
   onConfirm,
-  onRetryNotices,
 }: ModalDialogProps) {
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -150,35 +206,16 @@ export function ModalDialog({
     >
       <div
         ref={dialogRef}
-        className={cx("confirm-dialog", noticesOpen && "notices-dialog")}
+        className="confirm-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        aria-describedby="confirm-desc"
+        aria-describedby={noticesOpen ? undefined : "confirm-desc"}
         tabIndex={-1}
       >
         <h3 id="confirm-title">{noticesOpen ? "Third-party licenses" : confirmRequest?.title}</h3>
-        <p id="confirm-desc">
-          {noticesOpen
-            ? "License and attribution texts for bundled components. Available offline."
-            : confirmRequest?.description}
-        </p>
-        {noticesOpen &&
-          (noticesText !== null ? (
-            <pre className="license-text" role="region" aria-label="License texts" tabIndex={0}>
-              {renderNoticeBlocks(noticesText)}
-            </pre>
-          ) : noticesError ? (
-            <p role="alert">The bundled license texts could not be loaded. Please try again.</p>
-          ) : (
-            <p role="status">Loading license texts...</p>
-          ))}
+        {noticesOpen ? <LicenseLinks /> : <p id="confirm-desc">{confirmRequest?.description}</p>}
         <div className="dialog-buttons">
-          {noticesOpen && noticesError && (
-            <button type="button" onClick={onRetryNotices}>
-              Retry
-            </button>
-          )}
           <button type="button" ref={cancelButtonRef} onClick={onClose}>
             {noticesOpen ? "Close" : "Cancel"}
           </button>

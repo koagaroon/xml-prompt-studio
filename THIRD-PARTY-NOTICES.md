@@ -1,13 +1,28 @@
 # Third-Party Notices
 
+For the full text in one searchable file, choose **Licenses → Open offline copy**
+in XML Prompt Studio. The app saves a local text file and opens it in your default
+text editor. No internet connection is needed.
+
+| Component                                                            | Notices and licenses                                                                                             |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| XML Prompt Studio                                                    | [MIT license](LICENSE)                                                                                           |
+| React, React DOM, Scheduler, Tauri JavaScript API, Vite and Rolldown | [JavaScript notices](#javascript-runtime-notices) · [Locked versions](package-lock.json)                         |
+| Inter and JetBrains Mono                                             | [Inter license](public/fonts/Inter-LICENSE.txt) · [JetBrains Mono license](public/fonts/JetBrainsMono-OFL.txt)   |
+| Feather moon icon                                                    | [Feather MIT license](public/licenses/Feather-MIT.txt)                                                           |
+| Tauri, Windows dependencies and WebView2 static loader               | [Component list and license references](licenses/native/manifest.json) · [License texts](licenses/native/texts/) |
+| Rust standard library                                                | [Original notices](licenses/native/sources/) · [Windows coverage](#windows-native-notices)                       |
+
+Published builds open this page at the matching release tag. Debug builds and
+the browser preview use the development branch.
+
 ## JavaScript runtime notices
 
-The **Licenses** button in the application opens an offline notice viewer.
 `npm run dev` and `npm run build` generate `public/third-party-notices.txt`
 from the exact installed versions in `package-lock.json`, retaining full
 license and NOTICE files for every production npm package. The application
 also includes Vite's modulepreload helper and Rolldown's CommonJS module loader.
-The viewer includes Vite's license and Rolldown's `LICENSE` and
+The offline copy includes Vite's license and Rolldown's `LICENSE` and
 `THIRD-PARTY-LICENSE` files. The build verifies the copy in `dist/` byte-for-byte.
 Tauri embeds that directory in the portable executable.
 
@@ -71,14 +86,14 @@ License:
 - **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors.
   See `public/fonts/JetBrainsMono-OFL.txt`.
 
-See `public/fonts/LICENSES.md` for a quick-reference index.
+See the [font license index](public/fonts/LICENSES.md).
 
 ## Icon attribution
 
 The moon icon has the same path geometry as [Feather's moon icon](https://github.com/feathericons/feather/blob/v4.29.2/icons/moon.svg).
 The verified [Feather MIT license](public/licenses/Feather-MIT.txt) and its
 copyright attribution are included alongside it. The full text is also
-included in the offline notice viewer.
+included in the offline copy.
 
 (This file exists so the `LICENSE` file stays pure MIT — license-detection
 tooling fuzzy-matches the file body, and substantial appended non-MIT text

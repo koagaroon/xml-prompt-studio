@@ -70,7 +70,7 @@ export type ConfirmRequest = {
   onConfirm: () => void;
 };
 
-// Single modal slot so confirmation prompts and the offline license viewer can
+// Single modal slot so confirmation prompts and the license links can
 // never stay open simultaneously, and modal-to-modal replacements carry a new
 // `id` that resets safe initial focus onto Cancel/Close.
 export type ModalState =
