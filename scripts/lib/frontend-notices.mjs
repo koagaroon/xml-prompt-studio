@@ -94,7 +94,8 @@ export function buildFrontendNotices(root) {
       .map((name) => ({ name, text: readText(`${location}/${name}`) })),
   }));
   const sections = [
-    "XML Prompt Studio — Third-party notices\n\n" +
+    // Mark UTF-8 explicitly for text editors and browser tabs without a charset header.
+    "\uFEFFXML Prompt Studio — Third-party notices\n\n" +
       "This inventory covers the locked JavaScript runtime packages, helpers emitted by Vite " +
       "and Rolldown, and the bundled fonts and icon attribution. Some included package " +
       "notices also describe code used only during development.\n" +

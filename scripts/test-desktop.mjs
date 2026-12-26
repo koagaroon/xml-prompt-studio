@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
-import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -10,7 +10,8 @@ import { chromium } from "playwright-core";
 import { checkEditor } from "./lib/ui-smoke.mjs";
 
 const testClipboard = process.env.XML_TEST_CLIPBOARD === "1";
-if (testClipboard) {
+const testOfflineCopy = process.env.XML_TEST_OFFLINE_COPY === "1";
+if (testClipboard || testOfflineCopy) {
   assert.equal(process.env.GITHUB_ACTIONS, "true");
   assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
 }
@@ -137,7 +138,7 @@ try {
   // The offline page can finish navigation before WebView2 is ready for the first keystroke.
   await page.bringToFront();
   await page.waitForLoadState("networkidle");
-  const expected = await checkEditor(page);
+  const expected = await checkEditor(page, "desktop");
   if (testClipboard) {
     console.log("Writing and checking synthetic text on the disposable hosted Windows clipboard.");
     await page.getByRole("button", { name: "Copy XML", exact: true }).click();
@@ -152,6 +153,36 @@ try {
     console.log(
       "Local clipboard preserved. Real copy runs only on a disposable GitHub-hosted runner."
     );
+  }
+  if (testOfflineCopy) {
+    console.log("Opening the bundled text file on the disposable hosted Windows runner.");
+    const config = JSON.parse(
+      await readFile(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8")
+    );
+    assert.ok(process.env.LOCALAPPDATA);
+    assert.equal(typeof config.identifier, "string");
+    const cache = join(process.env.LOCALAPPDATA, config.identifier);
+    await page.getByRole("button", { name: "Third-party licenses", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("link", { name: "Open offline copy" }).click();
+    await dialog.locator('[role="link"][aria-disabled="false"]').first().waitFor();
+    assert.equal(
+      await dialog.getByRole("alert").count(),
+      0,
+      "Windows could not open the offline text file."
+    );
+    const copies = (await readdir(cache)).filter((name) =>
+      /^third-party-notices-v.*\.txt$/u.test(name)
+    );
+    assert.equal(copies.length, 1);
+    const copy = await readFile(join(cache, copies[0]));
+    assert.ok(
+      copy.equals(await readFile("dist/third-party-notices.txt")),
+      "Offline text differs from the bundled asset."
+    );
+    await page.bringToFront();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    console.log("Passed native offline license opening and byte-for-byte comparison.");
   }
   const requestClose = () =>
     powershell(

@@ -8,7 +8,7 @@ export function containModalTab(event: ModalTabEvent, dialog: HTMLElement): void
     return;
   }
 
-  // Notices can load or fail while the dialog stays open, changing its tab order.
+  // A different dialog can replace the current one without closing the overlay.
   const controls = Array.from(
     dialog.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]")
   ).filter(

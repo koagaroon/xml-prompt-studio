@@ -158,7 +158,7 @@ try {
     });
     await page.goto("http://127.0.0.1:" + address.port + "/");
     await checkCopyAndPageChange(page);
-    await checkEditor(page);
+    await checkEditor(page, "browser");
     const input = page.locator('[name="textContent"]');
     await replaceText(page, "test\n".repeat(149999) + "test");
     const slider = page.getByRole("slider", { name: "Preview page" });

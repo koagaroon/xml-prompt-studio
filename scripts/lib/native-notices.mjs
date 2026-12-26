@@ -241,9 +241,7 @@ export function parseNativeInventory(value) {
   if (
     toolchain.texts.filter(({ original }) => original === "COPYRIGHT-library.html").length !== 1
   ) {
-    throw new Error(
-      "Missing complete Rust standard-library copyright text for the offline viewer."
-    );
+    throw new Error("Missing complete Rust standard-library copyright text for the offline copy.");
   }
   return {
     schemaVersion: 1,

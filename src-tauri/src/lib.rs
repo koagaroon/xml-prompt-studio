@@ -3,6 +3,7 @@ compile_error!("XML Prompt Studio supports Windows only.");
 
 use arboard::Clipboard;
 mod clipboard_lifecycle;
+mod licenses;
 use clipboard_lifecycle::ClipboardLifecycle;
 use std::ffi::OsString;
 use std::io::{Read, Write};
@@ -719,6 +720,7 @@ pub fn run() {
         .manage(CloseGuard::new())
         .invoke_handler(tauri::generate_handler![
             copy_xml_to_clipboard,
+            licenses::open_license,
             show_main_window,
             register_close_guard,
             unregister_close_guard,

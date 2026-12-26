@@ -33,6 +33,7 @@ import { MAX_XML_BYTES } from "./helpers";
 import {
   confirmMainWindowClose,
   copyXmlToClipboard,
+  openLicense,
   registerMainWindowCloseGuard,
   setMainWindowUnsavedWork,
 } from "./tauri";
@@ -97,6 +98,15 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+
+it.each(["github", "offline"] as const)(
+  "requests the fixed %s license destination",
+  async (target) => {
+    stubTauriWindow();
+    await openLicense(target);
+    expect(invokeMock).toHaveBeenCalledExactlyOnceWith("open_license", { target });
+  }
+);
 
 describe("copyXmlToClipboard", () => {
   it("uses the Tauri command when running inside Tauri", async () => {

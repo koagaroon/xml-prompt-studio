@@ -166,3 +166,4 @@ jobs:
         run: npm run test:desktop
         env:
           XML_TEST_CLIPBOARD: ${{ runner.environment == 'github-hosted' && '1' || '0' }}
+          XML_TEST_OFFLINE_COPY: ${{ runner.environment == 'github-hosted' && '1' || '0' }}

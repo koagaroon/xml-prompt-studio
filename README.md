@@ -262,9 +262,9 @@ npm run tauri build -- --debug --no-bundle --ci
 npm run test:desktop
 ```
 
-浏览器测试仅在测试页面中模拟剪贴板。桌面测试会打开调试版应用，使用独立的临时 WebView2 配置和本地调试端口，测试后退出。仅 GitHub 托管的临时 Windows 环境会写入并读回实际剪贴板，本机测试不会修改剪贴板。
+浏览器测试仅在测试页面中模拟剪贴板。桌面测试会打开调试版应用，使用独立的临时 WebView2 配置和本地调试端口，测试后退出。仅 GitHub 托管的临时 Windows 环境会写入并读回实际剪贴板，并调用默认程序打开和核对离线许可文件。本机测试不会修改剪贴板或启动外部编辑器。
 
-The browser test captures copy requests inside its test page. The desktop test launches the debug app with a temporary WebView2 profile and loopback debugging port, then closes the test app. Only the disposable GitHub-hosted Windows job writes and reads the system clipboard. Local runs leave the clipboard untouched.
+The browser test captures copy requests inside its test page. The desktop test launches the debug app with a temporary WebView2 profile and loopback debugging port, then closes the test app. Only the disposable GitHub-hosted Windows job writes and reads the system clipboard and opens the offline notices with the default app to verify the saved file. Local runs preserve the clipboard and leave external editors closed.
 
 发布构建使用原生 TypeScript 7 进行类型检查，并以 `typescript-release` 别名安装，避免与 `typescript-eslint` 为实验性 TypeScript 7.1 支持使用的 `@typescript/native` 名称冲突。ESLint 和 `typescript-eslint` 通过官方 `@typescript/typescript6` 兼容包继续使用 TypeScript 6 的程序化 API。请使用上面的 `npm run typecheck:*` 脚本，不要依赖裸 `tsc` 或 `npx tsc` 的解析顺序。
 
@@ -359,9 +359,9 @@ See [public/fonts/LICENSES.md](public/fonts/LICENSES.md) and [THIRD-PARTY-NOTICE
 
 The tables below list the main direct dependencies and bundled assets; for the full transitive dependency graph, see `package-lock.json` and `src-tauri/Cargo.lock`.
 
-应用中的 **Licenses** 按钮可离线查看前端许可证、捆绑资产署名，以及已审核的 Windows 原生依赖、Rust 标准库和 WebView2 静态加载器声明。生成过程使用已锁定的 npm 包及版本化的原生清单，并核对分发目录中的副本。清单从宽收录了相关构建依赖，不表示每个组件的所有代码都进入了可执行文件；详见 [Third-Party Notices](THIRD-PARTY-NOTICES.md)。
+点击 **Licenses** 后，选择 **View on GitHub** 可在浏览器中查看[第三方许可说明](THIRD-PARTY-NOTICES.md)。正式版链接指向对应版本。选择 **Open offline copy** 可将完整声明保存到应用缓存目录，并用默认文本编辑器打开。离线文件随应用一起分发，包含前端许可证、捆绑资产署名、Windows 原生依赖、Rust 标准库和 WebView2 静态加载器声明。
 
-The **Licenses** button opens frontend licenses, bundled asset attributions, and the reviewed Windows native dependency, Rust standard-library, and WebView2 static-loader notices offline. Generation uses locked npm packages and the versioned native inventory, then verifies the packaged copy. The inventory conservatively includes relevant build dependencies; it does not imply that every component's entire code appears in the executable. See [Third-Party Notices](THIRD-PARTY-NOTICES.md).
+Under **Licenses**, choose **View on GitHub** to read the [license overview](THIRD-PARTY-NOTICES.md) in your browser. Published builds link to the matching release. Choose **Open offline copy** to save the complete notices in the app cache and open the text file in your default editor. The executable includes the frontend licenses, bundled asset attributions, Windows native dependencies, Rust standard-library notices and WebView2 static-loader notices.
 
 #### 运行时依赖（随应用分发）| Runtime (shipped with the application)
 

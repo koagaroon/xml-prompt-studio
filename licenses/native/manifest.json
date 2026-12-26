@@ -5322,7 +5322,7 @@
     "source": "https://github.com/rust-lang/rust/tree/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library",
     "original": "sources/rust-1.101.0-COPYRIGHT-library.html.txt",
     "originalSha256": "6ff267b906703be75054cd9148037ad347f3afa78f189108e60bd9933a0e3766",
-    "derivation": "The full COPYRIGHT-library.html from the pinned Rust distribution is retained under sources. Its complete HTML text data, with character references decoded and no text omitted or shortened, is included in the plain-text viewer. All accompanying distribution license texts are retained. Line endings are normalized to LF.",
+    "derivation": "The full COPYRIGHT-library.html from the pinned Rust distribution is retained under sources. Its complete HTML text data, with character references decoded and no text omitted or shortened, is included in the offline text file. All accompanying distribution license texts are retained. Line endings are normalized to LF.",
     "texts": [
       {
         "file": "texts/d8d7e92afbd505334da6957e500b91683dbdf7c8fe158e9f3d32b48b0b4549d7.txt",

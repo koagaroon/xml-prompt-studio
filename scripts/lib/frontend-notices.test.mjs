@@ -146,6 +146,7 @@ describe("frontend runtime notice inventory", () => {
     const rolldownLocation = findRolldownLock(currentLock).location;
     const output = buildFrontendNotices(root);
     assert.equal(output, buildFrontendNotices(root));
+    assert.ok(output.startsWith("\uFEFFXML Prompt Studio — Third-party notices\n\n"));
     const tauriApiNotice = output
       .split("\n\n" + "=".repeat(72) + "\n\n")
       .find((section) => section.startsWith("@tauri-apps/api "));
