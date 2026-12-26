@@ -1,0 +1,142 @@
+name: Clean up superseded master caches
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions: {}
+
+concurrency:
+  group: master-cache-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # This privileged job reads lockfile bytes only. Never run code or restore artifacts from the triggering run.
+      - name: Keep the verified npm and Cargo caches for master
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+          if ($env:CI_ID -cnotmatch '\A[1-9][0-9]*\z' -or $env:GITHUB_SHA -cnotmatch '\A[a-f0-9]{40}\z') {
+            throw 'Invalid triggering run.'
+          }
+          $ci = gh api "$repo/actions/runs/$env:CI_ID" | ConvertFrom-Json
+          if ($ci.path -cne '.github/workflows/ci.yml' -or $ci.event -cne 'push' -or $ci.conclusion -cne 'success' -or
+              $ci.head_repository.full_name -cne $env:GITHUB_REPOSITORY -or $ci.head_branch -cne 'master' -or
+              $ci.head_sha -cne $env:GITHUB_SHA -or $ci.run_started_at -isnot [datetime]) {
+            throw 'Expected a successful master CI run for this commit.'
+          }
+
+          function Test-CurrentMaster {
+            $tip = gh api "$repo/git/ref/heads/master" | ConvertFrom-Json
+            return $tip.object.sha -ceq $env:GITHUB_SHA
+          }
+
+          function Get-LockHash([string]$Path) {
+            $file = gh api "$repo/contents/$($Path)?ref=$env:GITHUB_SHA" | ConvertFrom-Json
+            if ($file.path -cne $Path -or $file.type -cne 'file' -or $file.encoding -cne 'base64') {
+              throw "Invalid lockfile response for $Path."
+            }
+            $bytes = [Convert]::FromBase64String($file.content)
+            if (!$bytes.Length -or $bytes.Length -ne $file.size) { throw "Incomplete lockfile: $Path" }
+            # hashFiles hashes the ordered file digests, even for a single lockfile.
+            $digest = [Security.Cryptography.SHA256]::HashData($bytes)
+            return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($digest)).ToLowerInvariant()
+          }
+
+          function Get-CachePlan {
+            $pages = gh api --paginate --slurp "$repo/actions/caches?ref=refs%2Fheads%2Fmaster&per_page=100" | ConvertFrom-Json -NoEnumerate
+            if ($pages -isnot [array] -or !$pages.Count) { throw 'Missing cache inventory.' }
+            $seen = [Collections.Generic.HashSet[long]]::new()
+            $all = @(
+              foreach ($page in $pages) {
+                if ($page.actions_caches -isnot [array]) { throw 'Invalid cache inventory.' }
+                foreach ($item in $page.actions_caches) {
+                  if ($item.ref -cne 'refs/heads/master' -or $item.id -isnot [long] -or $item.id -le 0 -or
+                      !$seen.Add($item.id) -or $item.key -isnot [string]) { throw 'Inconsistent master cache inventory.' }
+                  $item
+                }
+              }
+            )
+            if ($seen.Count -ne $pages[0].total_count) { throw 'Incomplete master cache inventory.' }
+
+            $keep = @()
+            $remove = @()
+            foreach ($prefix in $keys.Keys) {
+              $family = @($all | Where-Object { $_.key -cmatch ("\A" + [regex]::Escape($prefix) + '[a-f0-9]{64}\z') })
+              foreach ($item in $family) {
+                if ($item.version -isnot [string] -or $item.version -cnotmatch '\A[a-f0-9]{64}\z' -or $item.created_at -isnot [datetime] -or
+                    $item.last_accessed_at -isnot [datetime]) { throw 'Invalid cache metadata.' }
+              }
+              $matchesForKey = @($family | Where-Object key -CEQ ($prefix + $keys[$prefix]))
+              if ($matchesForKey.Count -ne 1) { return }
+              $current = $matchesForKey[0]
+              if ($current.size_in_bytes -isnot [long] -or $current.size_in_bytes -le 0 -or $current.last_accessed_at -lt $ci.run_started_at) { return }
+              $keep += $current.id
+              # Preserve other formats and anything used since this replacement was created.
+              $remove += @($family | Where-Object {
+                $_.id -ne $current.id -and $_.version -ceq $current.version -and
+                $_.created_at -lt $current.created_at -and $_.last_accessed_at -lt $current.created_at
+              })
+            }
+            return @{ Keep = $keep; Candidates = $remove; Ids = $seen }
+          }
+
+          function Test-OtherRuns {
+            foreach ($status in 'queued', 'requested', 'waiting', 'pending', 'in_progress') {
+              $runs = gh api "$repo/actions/runs?status=$status&per_page=100" | ConvertFrom-Json
+              if ($runs.workflow_runs -isnot [array] -or $runs.workflow_runs.Count -ne $runs.total_count) { return $true }
+              foreach ($run in $runs.workflow_runs) {
+                if ([string]$run.id -cne $env:GITHUB_RUN_ID) { return $true }
+              }
+            }
+            return $false
+          }
+
+          if (!(Test-CurrentMaster)) { Write-Host 'Master moved. Leaving caches unchanged.'; return }
+          $keys = [ordered]@{
+            'node-cache-Windows-x64-npm-' = Get-LockHash 'package-lock.json'
+            'Windows-X64-cargo-' = Get-LockHash 'src-tauri/Cargo.lock'
+          }
+          $plan = Get-CachePlan
+          if (!$plan) { Write-Host 'Both current caches could not be confirmed. Leaving caches unchanged.'; return }
+          Write-Host "Verified current cache IDs $($plan.Keep -join ', '). Superseded caches: $($plan.Candidates.Count)."
+          $removed = @()
+          foreach ($item in $plan.Candidates) {
+            if (Test-OtherRuns) { Write-Host 'Another workflow is active. Deferring remaining cleanup.'; break }
+            $fresh = Get-CachePlan
+            if (!$fresh -or ($fresh.Keep -join ',') -cne ($plan.Keep -join ',') -or !(Test-CurrentMaster)) {
+              Write-Host 'Master or its caches changed. Stopping cleanup.'
+              break
+            }
+            $confirmed = @($fresh.Candidates | Where-Object { $_.id -eq $item.id -and $_.key -ceq $item.key })
+            if ($confirmed.Count -ne 1) { Write-Host "Skipping changed cache $($item.id)."; continue }
+            Write-Host "Removing superseded master cache $($item.id)."
+            gh api --method DELETE --silent "$repo/actions/caches/$($item.id)"
+            $removed += $item.id
+          }
+          if ($removed.Count) {
+            $after = Get-CachePlan
+            if (!$after -or ($after.Keep -join ',') -cne ($plan.Keep -join ',') -or
+                @($removed | Where-Object { $after.Ids.Contains($_) }).Count) { throw 'Cache cleanup verification failed.' }
+          }
+          Write-Host "Removed $($removed.Count) superseded master cache(s)."
