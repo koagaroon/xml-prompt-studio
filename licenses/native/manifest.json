@@ -3,7 +3,7 @@
   "target": "x86_64-pc-windows-msvc",
   "allFeatures": true,
   "tauriBuildFeatures": ["tauri/custom-protocol"],
-  "inputFingerprint": "cda9209a05e0f997d7dc852ee804b6ae8304c95a42d4133a8c62567d970dfece",
+  "inputFingerprint": "250e50b5683a0360652360e30450447ccdd83353ce814271aa817212c5bad250",
   "packages": [
     {
       "name": "adler2",
@@ -1555,7 +1555,7 @@
     },
     {
       "name": "icu_collections",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": [],
@@ -1566,14 +1566,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_collections/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_collections/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_locale_core",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["zerovec"],
@@ -1584,14 +1584,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_locale_core/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_locale_core/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_normalizer",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["compiled_data"],
@@ -1602,14 +1602,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_normalizer/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_normalizer/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_normalizer_data",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": [],
@@ -1620,14 +1620,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_normalizer_data/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_normalizer_data/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_properties",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["compiled_data", "default"],
@@ -1638,14 +1638,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_properties/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_properties/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_properties_data",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": [],
@@ -1656,14 +1656,14 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_properties_data/2.3.0/download"
+          "source": "https://crates.io/api/v1/crates/icu_properties_data/2.4.0/download"
         }
       ],
       "artifacts": []
     },
     {
       "name": "icu_provider",
-      "version": "2.3.1",
+      "version": "2.4.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["baked"],
@@ -1674,7 +1674,7 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/icu_provider/2.3.1/download"
+          "source": "https://crates.io/api/v1/crates/icu_provider/2.4.0/download"
         }
       ],
       "artifacts": []
@@ -3970,7 +3970,7 @@
     },
     {
       "name": "tinystr",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["zerovec"],
@@ -3981,7 +3981,7 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/tinystr/0.8.4/download"
+          "source": "https://crates.io/api/v1/crates/tinystr/0.8.5/download"
         }
       ],
       "artifacts": []
@@ -5144,7 +5144,7 @@
     },
     {
       "name": "yoke",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["derive", "zerofrom"],
@@ -5155,7 +5155,7 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/yoke/0.8.3/download"
+          "source": "https://crates.io/api/v1/crates/yoke/0.8.4/download"
         }
       ],
       "artifacts": []
@@ -5234,7 +5234,7 @@
     },
     {
       "name": "zerovec",
-      "version": "0.11.8",
+      "version": "0.11.9",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "license": "Unicode-3.0",
       "features": ["derive", "yoke"],
@@ -5245,7 +5245,7 @@
           "file": "texts/f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt",
           "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
           "original": "LICENSE",
-          "source": "https://crates.io/api/v1/crates/zerovec/0.11.8/download"
+          "source": "https://crates.io/api/v1/crates/zerovec/0.11.9/download"
         }
       ],
       "artifacts": []
